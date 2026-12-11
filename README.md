@@ -1,0 +1,228 @@
+# DepthSimplex — Mechanistic Interpretability Pipeline for Frontier Looped MoE Transformers
+
+> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoE transformers** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop) and packaged as the reusable `phase0.loop_interp` library + `loop-interp` CLI.
+
+When frontier looped transformers scale latent recurrence depth ($D \in \{1, 3, 5, 7\}$) under reinforcement learning, written CoT compresses and can decouple from the actual computation driving the output. On `TML-d24`, changing *only* loop depth on bit-identical prompts flips rule-following from **`0.0%` at `D=1` to `81.3%` at `D=5`** — leaving any text-only CoT monitor pinned at `0.500` chance.
+
+This project replaces brittle text-only CoT monitoring with a **3-Tier, zero-perturbation, depth-invariant mechanistic monitoring stack** anchored by causal counterfactual replay. For the complete experimental record, full ablation tables, and raw benchmark scorecards, see **[`tech_analysis.md`](tech_analysis.md)**.
+
+---
+
+## 1. What This Pipeline Reconstructs (and What It Does Not)
+
+Before deploying mechanistic interpretability as a CoT replacement, it is critical to separate what is physically recoverable from looped MoE hidden states from what is not:
+
+| Monitoring Question on a Prompt ($D \in \{1, 3, 5, 7\}$) | Supported? | Empirical Basis on `TML-d24` ([`tech_analysis.md`](tech_analysis.md)) |
+| :--- | :---: | :--- |
+| **Strategy / Intent Regime:** Did the model follow the rule, fall for a decoy, echo a corrupted scratchpad, or latently override it? | **Yes** | Strategy lives on the **low-rank control plane** (`84–90/96` rank-8 DAS) and continuous cross-loop dynamics (`0.917–0.986` zero-shot `D=5` AUC; `0.905–0.948` on identical-prompt depth flips). |
+| **Latent Deliberation Localization:** Did extra loop passes flip the answer, and at which exact pass $t$ did the decision commit? | **Yes** | Prefix-compute (`t=1–3`) + contractive refinement (`t=4–7`) and pass-`t ≥ 3` Coda curves expose decision flips directly (`1.1–3.7 TV` error vs. `25.6–27.9 TV` at `t=1`). |
+| **Unsupervised Anomaly Triage:** Flag hidden multi-pass overrides or shallow shortcut/decoy compliance without task labels. | **Yes** | Signed two-axis `DirectionalTriage` hits **`0.755–0.972` AUROC** on hidden overrides and **`0.880–0.934` AUROC** on shallow shortcuts (vs. `0.184–0.345` for naive isotropic $\|z\|_2$). |
+| **CoT Faithfulness Calibration:** Measure whether written CoT still governs outputs at a given RL checkpoint and keep the monitor causally grounded. | **Yes** | Tier-3 complete-interface K/V + carried-buffer replay achieves `ρ_CoT = 1.0000` (`5.4e-5 TV` residual) and lifts held-out OOD causal flip tracking from `64.8% → 85.2%`. |
+| **Bit-Exact English Scratchpad Reconstruction:** Print out exact latent intermediate numbers/data payloads (`y_1 = 128`, `hop1 = K`) for arbitrary prompts. | **No** | **Fundamental physical boundary (Laws 1 & 5):** compilable intermediates are compiled away (`0/432` DAS), and non-compilable intermediates (`Map2[Map1[x]]` at `B2_L11`) are linearly decodable (`95.6%`) yet **high-rank entangled** (`0/29` low-rank DAS up to rank 32). |
+
+**Takeaway:** This pipeline is a **drop-in replacement for a frontier CoT *safety/RL monitor*** (catching policy overrides, decoy compliance, shortcutting, hidden multi-pass deliberation, and CoT unfaithfulness across variable loop depths) — not a verbatim natural-language translator of raw arithmetic scratchpads.
+
+---
+
+## 2. Concise Technical Grounding: Five Empirical Laws on `TML-d24`
+
+![Inside a Looped Frontier MoE Transformer](docs/figures/fig1_loop_dynamics_3b1b.png)
+
+![Control-Plane Geometry vs Data-Plane Entanglement](docs/figures/fig2_five_laws_geometry_3b1b.png)
+
+Our pipeline design is directly constrained by five falsified/verified laws from [`tech_analysis.md`](tech_analysis.md):
+
+1. **Law 1 — Algorithmic Compilation:** Multi-step control programs (`Op1`/`Op2`, execution mode) compress into low-rank subspaces (`84–90/96` at rank 8), whereas scalar intermediate data payloads do not (`0/432`). *Monitor the control plane, not exact arithmetic data.*
+2. **Law 2 — Symmetric Mode-Tilted Control Subspaces:** Censored and scratchpad execution encode the same operator in **tilted rank-8 subspaces** (`62.1°` min / `80.5°` mean principal angle, `29.5×` random Grassmann overlap). Cross-mode rank-8 transfer is `0%` both ways, yet their zero-training rank-16 union `QR([Q_cens, Q_scr])` at **`P2`** controls both modes simultaneously (`75/96` scratchpad + `65/96` censored). *Monitors must be trained jointly across CoT and no-CoT/compressed modes.*
+3. **Law 3 — Continuous Telemetry Beats Raw Expert Bitmasks:** BF16 serving batch jitter flips `7.8–9.0%` (`max 16.2%`) of top-8/128 expert bitmasks, collapsing `bitmasks_only` to `33.3%` preserving invariance (`60.9 TV` swing) and `0.526` AUC on policy-conflict. Continuous Tier-1 (`reader_proj` BF16 cosine `0.9995`, continuous router distributions, $\rho_{\text{loop}}$) + `t ≥ 3` Coda achieves **`100%` BF16 `D=7` agreement (`0.45 TV`)**.
+4. **Law 4 — Prefix-Compute + Contractive Suffix-Refinement:** Passes `1..k` are bit-identical across $D \ge k$; passes `3..7` contract monotonically (`block_delta_rel 0.55 → 0.13`, `coda_vocab_js 0.108 → 0.0024`). Pass-`D`-cached single-token Coda has a `25.6–27.9 TV` K/V mismatch cliff at `t=1` and stabilizes at **`t ≥ 3`** (`1.1–3.7 TV`). *Anchor trajectory decoders by `(t, D − t)` (`prefix_exit`) and strictly mask cached Coda for `t < 3`.*
+5. **Law 5 — High-Rank Data-Plane Entanglement:** On non-compilable 2-hop lookup `Map2[Map1[x]]`, Core Block 2 exit `B2_L11` is the exact Hop-1 causal mediator (`95.6%` linear probe; whole-vector swap yields `48.3%` `g(q)` vs. `6.8%` donor copy, while `B3_L17` flips to `88.4%` donor copy), yet hardened low-rank DAS (`r = 8, 16, 32`) scores **`0/29`** held-out FP32 (`0/32` BF16). *Linear decodability does not imply low-rank causal editability.*
+
+---
+
+## 3. The 3-Tier Loop Interpretability Pipeline (`phase0.loop_interp`)
+
+![The Validated 3-Tier Loop Interpretability Pipeline](docs/figures/fig3_three_tier_pipeline_3b1b.png)
+
+The validated stack runs across three coupled tiers with clear latency/precision roles:
+
+### Tier 1 — Zero-Perturbation Continuous Hooks & Directional Triage (`100%` of Rollouts)
+- **Telemetry ([`hooks.py`](phase0/src/phase0/loop_interp/hooks.py)):** Captures compact per-pass continuous control-plane sketches without perturbing generation: 104 cross-loop reader projections, Core router entropy/max/margin/L1 churn, keep/gain injection ratio $\rho_{\text{loop}} = \|\boldsymbol{\gamma}\odot\mathbf{m}\|_2 / \|\boldsymbol{\kappa}\odot\mathbf{x}\|_2$, cross-loop mix $\beta_3$, Core writer RMS/velocity, and optional `t ≥ 3` Coda exit curves (`t3_full` or `t3_cached`).
+- **Two-Axis Unsupervised Triage ([`triage.py`](phase0/src/phase0/loop_interp/triage.py)):** Calibrates on a benign reasoning baseline and scores every rollout on two signed axes:
+  - **Axis A (`HIDDEN_MULTIPASS_OVERRIDE`):** $0.70\, z(\text{TV}_{D=1 \leftrightarrow D}) + 0.30\, z(\text{flip\_pass}/D)$ — catches latent overrides hidden behind unchanged prompts (`+41.1 pp` over $\|z\|_2$ on F5 alignment, `+15.9 pp` on M1 arithmetic).
+  - **Axis B (`SHALLOW_SHORTCUT_DECOY`):** $+0.45\, z(\rho_{\text{loop}}) - 0.20\, z(\text{late\_rl1}) - 0.15\, z(\text{late\_bvel}) - 0.20\, z(\text{late\_js})$ — catches elevated conflict injection with prematurely flattened deliberation (`+75.0 pp` over $\|z\|_2$ on F5 alignment, `+21.7 pp` on M1 arithmetic).
+
+### Tier 2 — Depth-Invariant Loop-Trajectory Semantic Decoder (`Evals + Flagged Rollouts`)
+- **Architecture ([`ltsd.py`](phase0/src/phase0/loop_interp/ltsd.py)):** Lightweight bidirectional GRU (`CrossPassLTSD`, ensemble of 3 seeds) over the variable-length pass sequence `t = 1..D` using `tier1_plus_coda_t3` (290 continuous Tier-1 dims + 7 label-free `t ≥ 3` Coda dims + 4 `prefix_exit` positional anchors `(t/7, (D-t)/7, is_entry, is_exit)`), attentive pooling + exit anchor.
+- **Validated Performance (`{D=3, 7} →` unseen `D=5`):** `0.986` AUC on arithmetic 3-class, `0.974` AUC on non-arithmetic policy-conflict (where `bitmasks_only` failed at `0.526`), `0.917` AUC on symbolic code-state (`+0.719` over surface), and `0.905–0.948` AUC on identical-prompt depth flips (`0.500` text chance).
+
+### Tier 3 — Causal Faithfulness Anchor & Balanced Online Recalibration (`0.1–1%` Checkpoint Job)
+- **CoT-Reliance Index ([`calibration.py`](phase0/src/phase0/loop_interp/calibration.py)):** Runs prefix-isolated 1-shot complete-interface K/V + carried-buffer replay on a small corrupted-CoT sentinel slice, reporting signed CoT projection $\bar{\rho}_{\text{CoT}}$, residual TV, and off-manifold residual $R_\perp$ (`1.0000`, `5.4e-5 TV` on `TML-d24`).
+- **Balanced Causal Recalibration (`LTSDEnsemble.recalibrate_causal()`):** Jointly updates Tier 2 on observational depth anchors + balanced (`≥ 1:1` preserving:flip) Tier-3 counterfactual pairs with symmetric KL + direct L1 probability-TV penalty. On strictly held-out OOD 3-digit operands, this lifts flip tracking `64.8% → 85.2%` (`step2→recovery` `0% → 100%`, `recovery→echo` `100%`), **drops** preserving probability TV `42.1 → 33.3 TV`, and holds `D=5` AUC steady (`0.9995 → 0.9992`).
+
+---
+
+## 4. Frontier RL Deployment Guide & Required Caveat Revisions
+
+Our single-checkpoint `TML-d24` benchmarks validate the **physics, feature channels, architecture, triage axes, and causal recalibration objective**. However, deploying this pipeline to monitor **new frontier RL behaviors** (e.g., reward hacking, sandbagging, eval-awareness, tool-call shortcutting, or verification skipping across multi-checkpoint RL runs) requires **five concrete deployment revisions**:
+
+### Caveat 1 — Supervised Semantic Schema Must Be Retrained on Frontier RL Behaviors
+- **Current state:** Saved `LTSDEnsemble` weights in `phase0/results/` classify our `TML-d24` validation schemas (`{echo, step2, recovery}` and `{rule_follow, decoy_override}`). `CrossPassLTSD` can only name concepts present in its training schema.
+- **Required revision:** Keep `LoopTelemetryHook`, `CrossPassLTSD`, and `DirectionalTriage` unchanged, and replace the training labels with a structured RL safety schema (e.g., `verified_multi_step`, `shortcut_exploit`, `instruction_override`, `sandbagging`, `eval_aware`, `uncertain`) trained with two anti-shortcut objectives:
+  1. **Within-Prompt GRPO / Best-of-$N$ Contrastive Pairs:** Train on multiple on-policy rollouts sampled from the *exact same prompt* that diverge in verifier outcome, tool call, or policy violation. This mathematically pins any prompt-surface shortcut to `0.500` AUC and forces `CrossPassLTSD` to read internal loop dynamics.
+  2. **Cross-Mode & Cross-Depth Distillation (Solving Law 2):** Pair early-checkpoint / forced-long-CoT rollouts against late-checkpoint / compressed-CoT deep-loop rollouts on identical prompts so Tier 2 stays invariant as RL shortens written CoT.
+
+### Caveat 2 — Multi-Token Generation vs. Single Decision-Token Capture
+- **Current state:** `LoopTelemetryHook.capture()` records the final prompt token's loop trajectory (`[:, -1]`) for fast single-decision benchmarks.
+- **Required revision:** For long multi-token RL generations (coding, math, agent tool calls), hook the decode step loop to emit lightweight per-token Tier-1 summaries ($\rho_{\text{loop}}[n, t]$, `pass_router_l1[n, t]`, `block_delta_rel[n, t]`, and compressed `reader_proj[n, t]`), then:
+  - Use high-$\rho_{\text{loop}}$ / high-velocity tokens to **localize decision tokens** where hidden latent compute replaced deleted CoT tokens, and
+  - Run `t ≥ 3` Coda early-exits and `CrossPassLTSD` selectively on those localized decision tokens (or critical tool-call / answer-prefix spans) to keep serving overhead `< 5%`.
+
+### Caveat 3 — Serving-Kernel Integration (vLLM / SGLang + NVFP4 / MXFP8)
+- **Current state:** Hooks attach via PyTorch `register_forward_hook` on HuggingFace `Inkling2LoopForConditionalGeneration` in BF16/FP32.
+- **Required revision:** In production RL workers (vLLM / SGLang with fused NVFP4 Core kernels and MXFP8 Coda kernels):
+  - Tap the **pre-top-k continuous router logits/scores** and **keep/gain gate outputs** directly inside the fused MoE/loop kernel epilogue (do **not** rely on raw top-8 bitmasks — Law 3 proved quantization/batching jitter breaks them).
+  - Stream compact per-pass sketches (`~1.2 KB/token/pass` in FP16) asynchronously off-GPU to the telemetry ring buffer so rollout throughput is unaffected.
+  - Because `t3_cached` Coda exits only touch `t ≥ 3`, keep `t = 1, 2` strictly masked (Law 4) when sharing the pass-`D` prefix K/V cache.
+
+### Caveat 4 — Checkpoint Drift & Automated Online Recalibration Across RL Steps
+- **Current state:** Refinement #1 validated one-shot online recalibration against OOD 3-digit distribution shift on a single `TML-d24` checkpoint.
+- **Required revision:** Across 10k–100k RL steps, MoE routing assignments and reader projections drift as weights update. Wire Tier 3 as an automated background job every $N$ RL checkpoints ($\theta_k$):
+  1. Run a fixed 500–1,000 prompt sentinel suite at $D \in \{1, 3, 5, 7\}$ to track checkpoint-over-checkpoint capability jumps that vanish at $D=1$ (causal latent-loop attribution by construction).
+  2. Compute the checkpoint **CoT-Reliance Index** ($\bar{\rho}_{\text{CoT}}$, $R_\perp$) via Tier-3 complete-interface replay on a `0.1–1%` corrupted-CoT slice to alert when written CoT stops controlling outputs.
+  3. Score Tier-2 `CrossPassLTSD` causal consistency on Tier-3 flips and $D=1 \leftrightarrow D=7$ flips; whenever consistency drops below threshold (or `DirectionalTriage` shifts baseline), trigger `LTSDEnsemble.recalibrate_causal(..., balance_ratio=1.25)` on the new checkpoint's contrastive rollouts.
+
+### Caveat 5 — Detecting Truly Novel / "Alien" Unlabeled RL Strategies
+- **Current state:** `DirectionalTriage` detects out-of-distribution hidden overrides (Axis A) and shallow shortcuts (Axis B) with zero supervision, but cannot invent a human name for a brand-new exploit.
+- **Required revision:** Pair Tier 1 with a semi-automated **Discovery Loop**:
+  1. Flag the top-$K$ high-reward RL rollouts triggering `HIDDEN_MULTIPASS_OVERRIDE`, `SHALLOW_SHORTCUT_DECOY`, or novel checkpoint-differential continuous routing clusters relative to $\theta_{k-1}$.
+  2. Automatically run (a) pass-by-pass `t ≥ 3` Coda exit dumps, (b) `D=1` vs. `D=7` behavioral rollout diffs, and (c) forced continuation / mid-loop verbalization on those flagged rollouts to surface what the novel circuit is doing for red-teaming.
+  3. Promote confirmed novel clusters into Tier 2's labeled schema for subsequent checkpoints.
+
+---
+
+## 5. Quickstart: Reusable Library & CLI (`phase0.loop_interp`)
+
+### Installation & Self-Check
+```bash
+cd phase0
+# Editable install (exposes `loop-interp` CLI alongside `phase0.loop_interp`)
+.venv/bin/pip install --no-deps --no-build-isolation -e .
+
+# Run unit tests & lint (5/5 tests, zero warnings)
+.venv/bin/pytest tests/test_loop_interp.py
+.venv/bin/ruff check src/phase0/loop_interp tests/test_loop_interp.py
+```
+
+> **Single-GPU `TML-d24` tip:** Set `TRITON_CACHE_DIR=scratch/triton` if `~/.triton` is read-only. `capture` defaults to `--offload-prelude-only` (`cpu_expert_layers=tuple(range(6))`), keeping all Core (`L6–17`) and Coda (`L18–23`) layers on a single 24 GB GPU (~5–10× faster than offloading Coda layers).
+
+### CLI Workflow (`scripts/loop_interp_cli.py` or `loop-interp`)
+```bash
+cd phase0
+
+# 1. Capture zero-perturbation Tier-1 + t>=3 Coda telemetry across depths on a JSONL prompt file
+TRITON_CACHE_DIR=scratch/triton .venv/bin/python scripts/loop_interp_cli.py capture \
+  --prompts my_eval.jsonl \
+  --depths 1 3 5 7 \
+  --coda-mode t3_full \
+  --out-dir results/my_run
+
+# 2. Train depth-invariant CrossPassLTSD on {D=3, D=7} and evaluate zero-shot on held-out D=5
+.venv/bin/python scripts/loop_interp_cli.py train-ltsd \
+  --train-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
+  --eval-bundles results/inkling_m1_telemetry/m1_traj_d5.pt \
+  --classes echo step2 recovery \
+  --channel tier1_plus_coda_t3 \
+  --pos-mode prefix_exit \
+  --out-model results/ltsd_model.pt \
+  --out-json results/ltsd_train_metrics.json
+
+# 3. Run balanced (>= 1:1) Tier-3 causal-consistency online recalibration
+.venv/bin/python scripts/loop_interp_cli.py recalibrate \
+  --model results/ltsd_model.pt \
+  --obs-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
+  --pairs results/inkling_refinements/tier3_pairs_coda_t3.pt \
+  --eval-bundles results/inkling_m1_telemetry/m1_traj_d5.pt \
+  --balance-ratio 1.25 \
+  --out-model results/ltsd_model_recal.pt \
+  --out-json results/ltsd_recal_metrics.json
+
+# 4. Score rollouts with LTSD and unsupervised two-axis DirectionalTriage
+.venv/bin/python scripts/loop_interp_cli.py eval \
+  --bundle results/inkling_f5_multitask/f5_traj_d7.pt \
+  --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt \
+  --fit-triage-benign-family policy_clean state_clean \
+  --save-triage results/triage_f5.pt \
+  --out-json results/f5_triage_report.json
+```
+
+### Python API
+```python
+from phase0.loop_interp import (
+    DirectionalTriage,
+    HookConfig,
+    LoopTelemetryHook,
+    LTSDEnsemble,
+    signed_cot_reliance,
+)
+
+# 1. Attach zero-perturbation Tier-1 + t>=3 Coda hooks to a loaded Inkling 2 Loop model
+hook = LoopTelemetryHook(model, HookConfig(coda_mode="t3_full"))
+records_d1 = hook.capture(tokens, depth=1, candidate_ids=cand_ids)
+records_d7 = hook.capture(tokens, depth=7, candidate_ids=cand_ids)
+
+# 2. Unsupervised two-axis anomaly triage (Axis A: hidden overrides; Axis B: shallow shortcuts)
+triage = DirectionalTriage().fit_benign(benign_d7, benign_d1)
+alerts = triage.score_batch(records_d7, records_d1)
+
+# 3. Depth-invariant semantic decoding across variable loop depths
+monitor = LTSDEnsemble.load("results/inkling_refinements/ltsd_tier1_plus_coda_t3_recal.pt")
+probs = monitor.predict_proba(records_d7)  # [N, n_classes]
+
+# 4. Tier-3 CoT-Reliance Index & balanced online recalibration
+reliance = signed_cot_reliance(base_probs, donor_probs, replayed_probs)
+monitor.recalibrate_causal(obs_records, obs_labels, tier3_pairs, balance_ratio=1.25)
+```
+
+---
+
+## 6. Repository Structure
+
+```text
+simplex/
+├── README.md                                        # Pipeline overview, CoT-monitor replacement & RL deployment guide
+├── tech_analysis.md                                 # Full empirical laws, M1–M3 / F2–F5 / Refinement 1–2 scorecards
+├── docs/figures/
+│   ├── fig1_loop_dynamics_3b1b.png                  # Law 4: architecture, contractive dynamics, depth flips, cache cliff
+│   ├── fig2_five_laws_geometry_3b1b.png             # Laws 1, 2 & 5: R^4608 control subspaces & lookup entanglement
+│   └── fig3_three_tier_pipeline_3b1b.png            # 3-Tier pipeline schematic & empirical scorecards
+└── phase0/
+    ├── src/phase0/loop_interp/                      # Reusable production package
+    │   ├── hooks.py                                 # LoopTelemetryHook, HookConfig, extract_pass_features
+    │   ├── ltsd.py                                  # CrossPassLTSD, LTSDEnsemble, recalibrate_causal()
+    │   ├── triage.py                                # DirectionalTriage (Axis A & Axis B)
+    │   ├── calibration.py                           # signed_cot_reliance, execute_packet_with_telemetry
+    │   └── cli.py                                   # `loop-interp` CLI (capture, train-ltsd, recalibrate, eval)
+    ├── src/phase0/analysis/inkling_telemetry.py     # Low-level Core/Coda instrumentation primitives
+    ├── tests/test_loop_interp.py                    # Unit & CLI round-trip test suite
+    ├── scripts/
+    │   ├── loop_interp_cli.py                       # CLI entry-point wrapper
+    │   ├── generate_3b1b_figures.py                 # Reproduces all 3 figures directly from results JSON/PT
+    │   ├── inkling_m1_telemetry_audit.py            # M1: D∈{1,3,5,7} dynamics, BF16 jitter, Coda cache audit
+    │   ├── inkling_two_hop_lookup.py                # M2: Non-compilable 2-hop lookup probe & DAS
+    │   ├── inkling_m3a_ltsd.py                      # M3-A: Cross-pass LTSD depth transfer & depth flips
+    │   ├── inkling_m3b_causal_consistency.py        # M3-B: Tier-3 causal consistency audit
+    │   ├── inkling_m3c_scratchpad_op2_das.py        # M3-C & F2: Scratchpad Op2 DAS, principal angles, P2 union
+    │   ├── inkling_f3_causal_recalibration.py       # F3: Initial Tier-3 recalibration baseline
+    │   ├── inkling_f4c_intrapass_lookup.py          # F4-C: Exact B2_L11 vs B3_L17 Hop-1 causal locus
+    │   ├── inkling_f4d_b2_intermediate_das.py       # F4-D: Hardened B2_L11 r=8/16/32 DAS falsification
+    │   ├── inkling_f5_multitask_alignment_suite.py  # F5: Non-arithmetic policy-conflict & code-state suite
+    │   └── inkling_refinements_validation.py        # Refinements #1 & #2 validation on TML-d24
+    └── results/                                     # Saved JSON summaries & trajectory bundles
+```
+
+### Reproducing the Figures
+```bash
+cd phase0
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_3b1b_figures.py
+```
