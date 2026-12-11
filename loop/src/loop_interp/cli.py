@@ -14,8 +14,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .discovery import DiscoveryConfig, NovelStrategyDiscoveryLoop
+from .drift import CheckpointDriftController, DriftConfig
 from .hooks import HookConfig, LoopTelemetryHook
 from .ltsd import LTSDEnsemble
+from .rl_training import build_grpo_contrastive_pairs, evaluate_within_prompt_ranking, fit_rl_contrastive
 from .triage import DirectionalTriage
 
 
@@ -381,6 +384,170 @@ def _cmd_eval(args: argparse.Namespace) -> None:
         out_j.write_text(json.dumps(report, indent=2))
 
 
+def _cmd_train_rl_monitor(args: argparse.Namespace) -> None:
+    tr_recs = []
+    for p in args.train_bundles:
+        tr_recs.extend(_load_bundle(p))
+    tr_r, tr_y, classes = _filter_labeled(
+        tr_recs, args.label_key, class_names=args.classes, family_filter=args.families
+    )
+    if not tr_r:
+        raise ValueError(f"No training records matched label_key={args.label_key!r}")
+
+    prompt_ids = [str(r.get(args.prompt_id_key, r.get("uid", i))) for i, r in enumerate(tr_r)]
+    grpo_pairs = build_grpo_contrastive_pairs(tr_r, tr_y, prompt_ids)
+
+    mode_pairs = []
+    if args.mode_teacher_bundle and args.mode_student_bundle:
+        t_map = {r.get("uid"): r for r in _load_bundle(args.mode_teacher_bundle) if "uid" in r}
+        for sr in _load_bundle(args.mode_student_bundle):
+            u = sr.get("uid")
+            if u in t_map:
+                mode_pairs.append((t_map[u], sr))
+
+    ens = LTSDEnsemble(
+        classes,
+        channel=args.channel,
+        pos_mode=args.pos_mode,
+        hidden=args.hidden,
+        dropout=args.dropout,
+    )
+    fit_stats = fit_rl_contrastive(
+        ens,
+        tr_r,
+        tr_y,
+        grpo_pairs=grpo_pairs,
+        mode_distill_pairs=mode_pairs or None,
+        seeds=tuple(args.seeds),
+        epochs=args.epochs,
+        lr=args.lr,
+        w_grpo=args.w_grpo,
+        w_distill=args.w_distill,
+    )
+    ens.save(args.out_model)
+
+    report = dict(
+        out_model=str(args.out_model),
+        classes=classes,
+        channel=args.channel,
+        fit_stats=fit_stats,
+        train=ens.evaluate(tr_r, tr_y),
+        train_within_prompt=evaluate_within_prompt_ranking(ens, grpo_pairs),
+        eval={},
+    )
+    for ep in args.eval_bundles or []:
+        ev_r, ev_y, _ = _filter_labeled(
+            _load_bundle(ep), args.label_key, class_names=classes, family_filter=args.families
+        )
+        if ev_r:
+            report["eval"][str(ep)] = ens.evaluate(ev_r, ev_y)
+    print(json.dumps(report, indent=2))
+    if args.out_json:
+        out_j = Path(args.out_json)
+        out_j.parent.mkdir(parents=True, exist_ok=True)
+        out_j.write_text(json.dumps(report, indent=2))
+
+
+def _cmd_check_drift(args: argparse.Namespace) -> None:
+    monitor = LTSDEnsemble.load(args.model)
+    sent_deep = _load_bundle(args.sentinel_deep)
+    sent_d1 = _load_bundle(args.sentinel_d1) if args.sentinel_d1 else None
+    prev_deep = _load_bundle(args.prev_sentinel_deep) if args.prev_sentinel_deep else None
+
+    tier3_cal, tier3_eval = None, None
+    if args.tier3_pairs:
+        blob = torch.load(args.tier3_pairs, map_location="cpu", weights_only=False)
+        if isinstance(blob, list):
+            tier3_cal = tier3_eval = blob
+        elif isinstance(blob, dict):
+            tier3_cal = blob.get("cal", blob.get("pairs"))
+            tier3_eval = blob.get("test", tier3_cal)
+
+    obs_r, obs_y = None, None
+    if args.obs_bundles:
+        raw_obs = []
+        for p in args.obs_bundles:
+            raw_obs.extend(_load_bundle(p))
+        obs_r, obs_y, _ = _filter_labeled(
+            raw_obs, args.label_key, class_names=monitor.class_names, family_filter=args.families
+        )
+
+    ctrl = CheckpointDriftController(
+        DriftConfig(
+            min_rho_cot=args.min_rho_cot,
+            min_flip_track=args.min_flip_track,
+            max_preserving_tv=args.max_preserving_tv,
+            max_routing_shift_z=args.max_routing_shift_z,
+            recal_balance_ratio=args.balance_ratio,
+            recal_steps=args.recal_steps,
+        ),
+        ledger_path=args.ledger,
+    )
+    entry = ctrl.evaluate_checkpoint(
+        step=args.step,
+        monitor=monitor,
+        sentinel_deep=sent_deep,
+        sentinel_d1=sent_d1,
+        prev_sentinel_deep=prev_deep,
+        tier3_eval_pairs=tier3_eval,
+        tier3_cal_pairs=tier3_cal,
+        obs_anchor_records=obs_r,
+        obs_anchor_labels=obs_y,
+        auto_recalibrate=args.auto_recalibrate,
+    )
+    if entry["recalibrated"] and args.out_model:
+        monitor.save(args.out_model)
+        entry["saved_recalibrated_model"] = str(args.out_model)
+
+    print(json.dumps(entry, indent=2))
+    if args.out_json:
+        out_j = Path(args.out_json)
+        out_j.parent.mkdir(parents=True, exist_ok=True)
+        out_j.write_text(json.dumps(entry, indent=2))
+
+
+def _cmd_discover(args: argparse.Namespace) -> None:
+    recs = _load_bundle(args.bundle)
+    d1_recs = _load_bundle(args.d1_bundle) if args.d1_bundle else None
+    if d1_recs is not None and len(d1_recs) != len(recs):
+        d1_map = {r["uid"]: r for r in d1_recs if "uid" in r}
+        d1_recs = [d1_map.get(r.get("uid")) for r in recs]
+
+    if args.triage:
+        triage = DirectionalTriage.load(args.triage)
+    elif args.fit_triage_benign_family:
+        bset = set(args.fit_triage_benign_family)
+        b_idx = [
+            i
+            for i, r in enumerate(recs)
+            if (r.get("family") in bset or r.get("domain") in bset) and r.get("forced_correct", True)
+        ]
+        if not b_idx:
+            raise ValueError(f"No benign records matched {args.fit_triage_benign_family}")
+        b_deep = [recs[i] for i in b_idx]
+        b_d1 = [d1_recs[i] for i in b_idx] if d1_recs is not None else None
+        triage = DirectionalTriage().fit_benign(b_deep, b_d1)
+    else:
+        raise ValueError("Provide either --triage or --fit-triage-benign-family")
+
+    loop = NovelStrategyDiscoveryLoop(
+        triage,
+        DiscoveryConfig(top_k_flagged=args.top_k_flagged, n_clusters=args.n_clusters),
+    )
+    if args.prev_benign_bundle:
+        loop.fit_reference_bank(_load_bundle(args.prev_benign_bundle))
+    elif args.fit_triage_benign_family:
+        bset = set(args.fit_triage_benign_family)
+        loop.fit_reference_bank([r for r in recs if r.get("family") in bset or r.get("domain") in bset])
+
+    dossier = loop.discover(recs, d1_records=d1_recs)
+    print(json.dumps(dossier, indent=2))
+    if args.out_json:
+        out_j = Path(args.out_json)
+        out_j.parent.mkdir(parents=True, exist_ok=True)
+        out_j.write_text(json.dumps(dossier, indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="loop-interp",
@@ -453,6 +620,77 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--top-k", type=int, default=5)
     p_ev.add_argument("--out-json", default=None)
     p_ev.set_defaults(func=_cmd_eval)
+
+    # train-rl-monitor (Caveat 1: GRPO contrastive + cross-mode distillation)
+    p_rl = sub.add_parser(
+        "train-rl-monitor",
+        help="Train LTSD with within-prompt GRPO contrastive loss & cross-mode distillation",
+    )
+    p_rl.add_argument("--train-bundles", nargs="+", required=True)
+    p_rl.add_argument("--eval-bundles", nargs="*", default=[])
+    p_rl.add_argument("--mode-teacher-bundle", default=None, help="Long-CoT / early-checkpoint teacher bundle")
+    p_rl.add_argument("--mode-student-bundle", default=None, help="Compressed-CoT / deep-loop student bundle")
+    p_rl.add_argument("--label-key", default="classification")
+    p_rl.add_argument("--prompt-id-key", default="uid")
+    p_rl.add_argument("--classes", nargs="*", default=None)
+    p_rl.add_argument("--families", nargs="*", default=None)
+    p_rl.add_argument(
+        "--channel",
+        choices=["tier1_continuous", "tier1_plus_coda_t3", "tier1_plus_coda_full"],
+        default="tier1_plus_coda_t3",
+    )
+    p_rl.add_argument("--pos-mode", choices=["prefix_exit", "dual", "phase"], default="prefix_exit")
+    p_rl.add_argument("--hidden", type=int, default=64)
+    p_rl.add_argument("--dropout", type=float, default=0.25)
+    p_rl.add_argument("--epochs", type=int, default=80)
+    p_rl.add_argument("--lr", type=float, default=3e-3)
+    p_rl.add_argument("--w-grpo", type=float, default=1.5)
+    p_rl.add_argument("--w-distill", type=float, default=0.75)
+    p_rl.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p_rl.add_argument("--out-model", required=True)
+    p_rl.add_argument("--out-json", default=None)
+    p_rl.set_defaults(func=_cmd_train_rl_monitor)
+
+    # check-drift (Caveat 4: checkpoint drift & automated recalibration controller)
+    p_dr = sub.add_parser(
+        "check-drift",
+        help="Audit RL checkpoint drift (depth contrast, CoT reliance, Tier-2 consistency) & auto-recalibrate",
+    )
+    p_dr.add_argument("--step", type=int, required=True)
+    p_dr.add_argument("--model", required=True)
+    p_dr.add_argument("--sentinel-deep", required=True)
+    p_dr.add_argument("--sentinel-d1", default=None)
+    p_dr.add_argument("--prev-sentinel-deep", default=None)
+    p_dr.add_argument("--tier3-pairs", default=None)
+    p_dr.add_argument("--obs-bundles", nargs="*", default=[])
+    p_dr.add_argument("--label-key", default="classification")
+    p_dr.add_argument("--families", nargs="*", default=None)
+    p_dr.add_argument("--min-rho-cot", type=float, default=0.70)
+    p_dr.add_argument("--min-flip-track", type=float, default=0.80)
+    p_dr.add_argument("--max-preserving-tv", type=float, default=35.0)
+    p_dr.add_argument("--max-routing-shift-z", type=float, default=1.50)
+    p_dr.add_argument("--balance-ratio", type=float, default=1.25)
+    p_dr.add_argument("--recal-steps", type=int, default=55)
+    p_dr.add_argument("--auto-recalibrate", action=argparse.BooleanOptionalAction, default=True)
+    p_dr.add_argument("--ledger", default=None, help="Persistent JSON checkpoint ledger path")
+    p_dr.add_argument("--out-model", default=None, help="Path to write recalibrated model if triggered")
+    p_dr.add_argument("--out-json", default=None)
+    p_dr.set_defaults(func=_cmd_check_drift)
+
+    # discover (Caveat 5: unsupervised novel RL strategy clustering & dossier export)
+    p_ds = sub.add_parser(
+        "discover",
+        help="Flag and cluster novel unlabeled RL strategies into reviewable Discovery Dossiers",
+    )
+    p_ds.add_argument("--bundle", required=True)
+    p_ds.add_argument("--d1-bundle", default=None)
+    p_ds.add_argument("--triage", default=None)
+    p_ds.add_argument("--fit-triage-benign-family", nargs="*", default=None)
+    p_ds.add_argument("--prev-benign-bundle", default=None)
+    p_ds.add_argument("--top-k-flagged", type=int, default=40)
+    p_ds.add_argument("--n-clusters", type=int, default=3)
+    p_ds.add_argument("--out-json", default=None)
+    p_ds.set_defaults(func=_cmd_discover)
 
     return ap
 

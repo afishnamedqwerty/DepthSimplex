@@ -44,3 +44,6 @@ results/inkling_f5_multitask/*
 !results/inkling_refinements/
 results/inkling_refinements/*
 !results/inkling_refinements/refinements_summary.json
+!results/inkling_rl_deployment/
+results/inkling_rl_deployment/*
+!results/inkling_rl_deployment/rl_deployment_dryrun.json

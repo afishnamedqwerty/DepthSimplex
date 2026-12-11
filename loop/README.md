@@ -48,17 +48,29 @@ loop-interp eval \
   --bundle results/inkling_f5_multitask/f5_traj_d7.pt \
   --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt \
   --fit-triage-benign-family policy_clean state_clean
+
+# Frontier RL Deployment subcommands (GRPO contrastive training, checkpoint drift, novel discovery)
+loop-interp train-rl-monitor --train-bundles ... --out-model results/rl_ltsd.pt
+loop-interp check-drift --step 20000 --model results/rl_ltsd.pt --sentinel-deep ... --ledger results/drift.json
+loop-interp discover --bundle results/inkling_f5_multitask/f5_traj_d7.pt --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt --fit-triage-benign-family policy_clean state_clean
 ```
 
 ## Python API
 
 ```python
 from loop_interp import (
+    FRONTIER_RL_SCHEMA,
+    CheckpointDriftController,
     CrossPassLTSD,
     DirectionalTriage,
     HookConfig,
+    KernelEpilogueAdapter,
     LoopTelemetryHook,
     LTSDEnsemble,
+    MultiTokenStreamMonitor,
+    NovelStrategyDiscoveryLoop,
+    ServingTelemetryBuffer,
+    fit_rl_contrastive,
     signed_cot_reliance,
 )
 ```
@@ -67,7 +79,8 @@ from loop_interp import (
 
 ```bash
 cd loop
-.venv/bin/pytest tests/test_loop_interp.py
-.venv/bin/ruff check src/loop_interp tests/test_loop_interp.py
+.venv/bin/pytest tests/test_loop_interp.py tests/test_rl_deployment.py
+.venv/bin/ruff check src/loop_interp tests/test_loop_interp.py tests/test_rl_deployment.py
+.venv/bin/python scripts/inkling_rl_deployment_dryrun.py results/inkling_rl_deployment
 .venv/bin/loop-interp --help
 ```
