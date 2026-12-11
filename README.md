@@ -1,6 +1,6 @@
-# DepthSimplex — Mechanistic Interpretability Pipeline for Frontier Looped MoE Transformers
+# DepthSimplex — Mechanistic Interpretability Pipeline for Looped MoEs
 
-> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoE transformers** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop) and packaged as the reusable `phase0.loop_interp` library + `loop-interp` CLI.
+> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoEs** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop) and packaged as the reusable `phase0.loop_interp` library + `loop-interp` CLI.
 
 When frontier looped transformers scale latent recurrence depth ($D \in \{1, 3, 5, 7\}$) under reinforcement learning, written CoT compresses and can decouple from the actual computation driving the output. On `TML-d24`, changing *only* loop depth on bit-identical prompts flips rule-following from **`0.0%` at `D=1` to `81.3%` at `D=5`** — leaving any text-only CoT monitor pinned at `0.500` chance.
 
