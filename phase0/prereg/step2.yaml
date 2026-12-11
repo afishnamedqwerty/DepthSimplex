@@ -1,0 +1,42 @@
+step: step2
+frozen_at: '2026-10-31T23:36:15'
+analysis_code:
+- scripts/step2_analysis.py
+- src/phase0/analysis/patch_grid.py
+- src/phase0/analysis/units.py
+- src/phase0/analysis/readouts.py
+- src/phase0/analysis/targets.py
+- src/phase0/analysis/common.py
+- src/phase0/model/hooks.py
+- src/phase0/model/transformer.py
+analysis_code_sha256: bace00627254373f376c12668d17ef92092d43438b36987ff72e48a0b81cf861
+primary:
+  tf_w_msg_minus_par:
+    definition: TF_w(l*, distant) - TF_w(0, distant); l* = argmax_{l>=1} TF_w(l, distant)
+      on the Set B fit half, statistic on the evaluation half; z = decoded block sums
+      of the final-residual belief
+    threshold: 0.2
+    rule: 95% hierarchical-bootstrap CI excludes 0, >= 4 of 5 seeds, shallowest near-Bayes
+      depth (MLP variant)
+decision_rules:
+  H_msg_w: TF_w(l>=1, distant) >= 0.6 and exceeds TF_w(0, distant) by >= 0.2 (CI excl.
+    0) in >= 4/5 seeds
+  H_par: l = 0 cells carry >= 0.6 and middle-layer cells add < 0.1
+  H_rec: column t-1 late-layer cell >= 0.6 and distant cells < 0.1 (L >= 3 only)
+  mixed: otherwise; register both message families
+  eta: same rules with the recent window replacing distant columns for H_msg (l <=
+    1, recent)
+near_bayes:
+  threshold_nats: 0.001
+  splits:
+    uncertain: max_c w_c < 0.9
+    confident: max_c w_c > 0.99
+bootstrap:
+  resamples: 10000
+  levels:
+  - seed
+  - pair
+window: W from the P2 W-probe set (fixed before training)
+grid_pairs: pairs whose decision-column token is shared (all Set B pairs; ~28% of
+  Set A), so base and source differ only at s < t and the joint patch anchors TF at
+  1.0

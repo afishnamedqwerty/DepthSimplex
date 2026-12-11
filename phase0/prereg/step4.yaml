@@ -1,0 +1,24 @@
+step: step4
+frozen_at: '2026-11-01T20:58:05'
+analysis_code:
+- scripts/step4_analysis.py
+- src/phase0/analysis/patch_grid.py
+- src/phase0/analysis/units.py
+- src/phase0/model/hooks.py
+analysis_code_sha256: cece46b7acb5260e1b64508173758f7052b1918b6a6ca1d8a09dbd000fc67c83
+primary:
+  mechanism_change:
+    definition: grid cell (source layer, column set) with the largest mean TF on the
+      log-odds vector (Set B, evaluation half) differs from the control's, in >= 4
+      of 5 seeds, with TF(new argmax) - TF(control's argmax cell) > 0.2 in the squeezed
+      model
+    threshold: 0.2
+w_variable: log-odds log(w_c / w_ref) of the decoded (simplex-projected, floored at
+  1e-4) block sums; ref = component with the largest prior-free mean weight across
+  both histories (per pair)
+window: 'W from the P3-G W-probe set: 46'
+twins: pairs split by whether base and source dominant components are twins
+grid_pairs: pairs whose decision-column token is shared (as in Step 2)
+circuit_alignment: fraction of MAttr top-k* neurons (w transition, Step 3) with virtual
+  weight into a w-carrying head (single-head K/V patch TF_w >= 0.2) above the 90th
+  percentile of all neurons

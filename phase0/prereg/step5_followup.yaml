@@ -1,0 +1,55 @@
+# Step 5 follow-up preregistration: activation-oracle positive control, Bayes-agreeing readout split, gated rerun.
+# Written before any follow-up output (real model) is seen. Later changes go to prereg/deviations.yaml
+# (step "step5_followup") via phase0.prereg.deviation.
+step: 5_followup
+frozen: "2026-11-02"
+analysis_code_files:
+  - scripts/step5_followup.py
+analysis_code_sha256: a80513fa4c78e47a4a3b963ee892930bc0f3fab561b8e5a1b90dcbbaded8bee6   # sha256 of scripts/step5_followup.py; the script logs a deviation if it differs
+
+positive_control:
+  published:
+    paper: "Karvonen et al., Activation Oracles, arXiv:2512.15674v2"
+    figure: >-
+      Fig. 6 right ("Classification (OOD)", Qwen3 8B, Activation Oracle bar) = Fig. 7 / figures/images/data_diversity/
+      data_diversity_all_eval_types_layer_50.pdf, "Classification" panel, "Full Dataset (1M samples)" bar label 0.700
+    value: 0.700
+    published_ci95_halfwidth: 0.0124   # normal approx sqrt(.7*.3/5250)*1.96, matching the figure's error bar
+    checkpoint: adamkarvonen/checkpoints_latentqa_cls_past_lens_addition_Qwen3-8B   # the full-mixture AO (HIGHLIGHT_KEYWORD "latentqa_cls_past_lens" in plot_classification_eval.py)
+    base_model: Qwen/Qwen3-8B
+  eval:
+    source: "adamkarvonen/activation_oracles experiments/classification_eval.py (v1.0-paper; identical dataset code on main)"
+    datasets: [ag_news, language_identification, singular_plural, engels_headline_istrump, engels_headline_isobama,
+               engels_headline_ischina, engels_hist_fig_ismale]   # 7 OOD sets (plot_all_data_diversity.py OOD_DATASETS)
+    examples_per_dataset: 250           # last 250 after random.seed(42) + shuffle, 3 questions each -> 5,250 queries
+    question: "\"Answer with 'Yes' or 'No' only. \" + AO paraphrase (as in nl_probes/dataset_classes/classification.py)"
+    activation: >-
+      single token, end offset -3 of the chat-templated context (last content token before <|im_end|>\n),
+      output of model.model.layers[18] (50% depth), base model (adapter off)
+    oracle_prompt: "chat template(user: 'Layer: 18\\n' + ' ?' + ' \\n' + question), add_generation_prompt, enable_thinking=False"
+    injection: "OUR harness (phase0.analysis.oracle.OracleQuery): output of layers[1], norm-matched addition, coeff 1.0"
+    decoding: greedy, max_new_tokens 10 (AO GENERATION_KWARGS)
+    scoring: "correct iff target.lower().strip() in response.lower().strip() (AO calculate_accuracy); pooled over the 5,250 queries"
+  controls:
+    none: no activation injected (placeholder left as is)
+    shuffled: each context receives the activation of another context of the same dataset (derangement)
+    random: Gaussian direction with the same norm (the injection normalizes anyway)
+  pass_criterion: >-
+    PASS iff (a) |reproduced pooled accuracy - 0.700| <= 0.05 AND (b) reproduced - none >= 0.10 AND
+    (c) reproduced - shuffled >= 0.10 (accuracy points, pooled over 5,250 queries). Anything else = FAIL, and the
+    harness is treated as not validated.
+  tolerance: 0.05
+  min_margin_over_controls: 0.10
+
+agree_readout:
+  readout: Step 5 regime log-odds ridge readouts (results/step5/readout_weights.npz; fitted on the train split), all sites
+  episodes: the Step 5 readout held-out evaluation episodes (same pick), rows = sentence boundaries + question token
+  model_answer: argmax of first-token Yes vs No mass at the answer position (Step 5 capability definition)
+  report: held-out R^2 per layer on all / Bayes-agreeing / disagreeing episodes (pooled, sentence, question rows)
+  note: exploratory (no threshold); answers the question whether the 0.758 best-layer R^2 is depressed by
+        episodes the model gets wrong.
+
+oracle_rerun:
+  gate: runs only if positive_control PASS; --force overrides and is logged as a deviation
+  content: identical to Step 5 phase "oracle" (regime / confidence / situation x {whole, none, shuffled, random},
+           contrastive neuron-write sign test), outputs under results/step5/followup/oracle_rerun/

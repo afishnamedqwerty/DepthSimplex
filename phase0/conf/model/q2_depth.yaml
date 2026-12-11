@@ -1,0 +1,13 @@
+# Q2 depth sweep on P2: L in {1,2,3,4} x MLP on/off, width fixed.
+name: q2
+process: p2
+depths: [1, 2, 3, 4]
+mlp: [256, 0]
+d_model: 64
+n_heads: 4
+d_head: 16
+context: 128
+vocab: 4
+init_std: 0.02
+seeds: [0, 1, 2, 3, 4]
+train_overrides: {steps: 20000, clip_grad: 1.0}

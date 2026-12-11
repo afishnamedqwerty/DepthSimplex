@@ -1,0 +1,16 @@
+# Q1 recipe on P3-G.
+steps: 30000
+max_steps: 30000   # re-planned from measured throughput (deviation logged); spec: 60000 if not plateaued
+batch_size: 256
+lr: 0.001
+retry_lr: 0.0003
+betas: [0.9, 0.999]
+weight_decay: 0.0
+clip_grad: 1.0
+eval_every: 500
+eval_sequences: 4096
+probe_sequences: 2048
+checkpoints: 40
+plateau_window: 5000
+plateau_tolerance: 0.00001
+workers: 3

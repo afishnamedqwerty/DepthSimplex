@@ -1,0 +1,250 @@
+- step: process
+  when: '2026-10-31T04:04:20'
+  what: P3-G non-twin KL floor
+  why: On the registered grid x in [0.05,0.45], alpha in [0.4,0.9] the best 4-anchor
+    max-min KL rate is 0.0826 nats/token (min of both directed rates), so the 0.1
+    floor between non-twins is infeasible. Anchors + twins are chosen jointly to maximize
+    the non-twin minimum; frozen value 0.0583. Wherever the spec refers to 'non-twin
+    pairs with KL rate >= 0.1' the frozen non-twin minimum is used instead.
+  original: 0.1
+  revised: 0.0583
+  after_results_seen: false
+- step: env
+  when: '2026-10-31T08:41:48'
+  what: transformer-lens pinned >=2.16,<4
+  why: TransformerLens 4.x removed HookedTransformer, which the spec requires for
+    the anchor cross-check. Only transformer-lens changed in the lock (4.3.0 -> 3.9.0);
+    torch/transformers unchanged, so the custom anchor run is unaffected; hook/filter/determinism
+    tests re-run after the change.
+  original: transformer-lens 4.3.0
+  revised: transformer-lens 3.9.0
+  after_results_seen: false
+- step: process
+  when: '2026-10-31T08:45:06'
+  what: P3-G W-probe lag range
+  why: 'Component 5 (x=0.0137, alpha=0.164; the twin of anchor (0.25,0.4)) is slow-mixing:
+    flipping a token still moves eta by >= 0.01 at lag 32, so W was undefined on lags
+    1..32. The P3-G W-probe is extended to lags 1..160 (500 per lag) so W is set by
+    the slowest-mixing component as the spec requires.'
+  original: 1..32
+  revised: 1..160
+  after_results_seen: false
+- step: step3
+  when: '2026-10-31T11:53:40'
+  what: Q1 plateau extension scope
+  why: 'Measured fp32 throughput on the RTX 3090 (no TF32, per the determinism settings)
+    is ~2e6 tokens/s for Q1 models when the GPU is not shared, so 26 cells x 5 seeds
+    x 60k steps would take ~57 GPU-hours for Step 3 training alone. Re-planning from
+    the measured tokens/s as the spec instructs: every cell trains the planned 30k
+    steps; the plateau check runs at 30k for every cell and is recorded; the extension
+    to 60k is applied to the d_mlp=256 column (the Q1 decision cells and their control)
+    and to the Step 4 cells dm64_dmlp32 and dm8_dmlp32. Non-plateaued cells outside
+    that set are flagged as such in the report. REVISED before any Q1 grid result
+    was analysed: under GPU sharing the measured rate fell to ~8e5 tokens/s per job,
+    making even the reduced extension (~6 h per 60k cell) infeasible. Every Q1 grid
+    cell (and the dropout arm) trains the planned 30k steps; plateau status at 30k
+    is recorded per seed and reported. The pilot cells (dm8/24/64, d_mlp 256, 2 seeds)
+    were extended to 60k under the original rule; they are used only for the pilot
+    thresholds.'
+  original: extend every non-plateaued cell to 60k
+  revised: no extension (30k steps for every grid cell); plateau status reported
+  after_results_seen: false
+- step: env
+  when: '2026-10-31T18:37:40'
+  what: tabulate added
+  why: Markdown tables in step reports (pandas.to_markdown) need tabulate; pure-Python
+    reporting dependency, no numerical packages changed.
+  original: null
+  revised: tabulate
+  after_results_seen: false
+- step: step3
+  when: '2026-10-31T18:51:13'
+  what: MAttr compute plan for the Q1 grid
+  why: Measured MAttr cost (~4-5 min per 5000-step run on a shared GPU) makes 3 inits
+    x 2 transitions x 120 models infeasible alongside training. Exhaustive single-unit
+    interchange (the ground truth) runs for every seed; MAttr runs for seeds 0-1 per
+    cell with the cold and contrastive-screen initializations (screen = strongest
+    in Step 1), uniform k, 5000 steps; the forward-only screen ranking is scored for
+    every seed. Lineage warm start runs on the four Step 4 cells, seed 0.
+  original: 3 inits x 2 k-dists x 5 seeds
+  revised: cold+screen, uniform k, seeds 0-1
+  after_results_seen: false
+- step: step3
+  when: '2026-10-31T18:51:13'
+  what: Set D readout family
+  why: With the linear readout, eps_cal in squeezed cells (linear R2 ~0.3) exceeds
+    0.67 L1, so 3 eps_cal > 2 and Set D is empty by construction. The nonlinear probe
+    (fit on fold 1 / fold 2 exactly as the linear readout would be) is the primary
+    Set D readout; the linear-readout Set D is reported alongside.
+  original: linear readout
+  revised: nonlinear probe primary
+  after_results_seen: false
+- step: step3
+  when: '2026-10-31T18:51:13'
+  what: Four-way Set C gap thresholds
+  why: Fixed pre-pilot thresholds classified every pair as single-neuron in the first
+    debug model. Thresholds are set by the pilot as 0.5 x the pilot control (d_model
+    64, d_mlp 256) median of each gap, frozen with the pilot.
+  original:
+    behav_kl: 0.01
+    single: 0.5
+    linear: 0.025
+    nonlinear: 0.025
+  revised: pilot-derived
+  after_results_seen: false
+- step: step3
+  when: '2026-11-01T01:55:01'
+  what: Tuning-map null noise model
+  why: 'Planted-neuron validation (risk table) of the spec''s null (affine fit + residual
+    bootstrap of the bin residuals) on the real fractal supports (17-44 occupied bins):
+    one-bump neurons are called unimodal ~95-100%, but two-bump neurons are called
+    multimodal only 0-20%; it fails the >= 95% bar. A sample-level bootstrap variant
+    (bin means re-drawn with within-bin SE) was tried: it is equally underpowered
+    on planted maps and, on real neurons (precise bin means), flags almost every neuron
+    including the control (0.2% unimodal), i.e. it tests departure from affinity,
+    not unimodality; gap-bridging connectivity variants did not reach 95% either.
+    Decision: the spec''s bin-residual null stays primary; the sample-level null is
+    reported as exploratory; the failed validation is reported and the Q1 unimodality
+    evidence is flagged as not decision-grade (biased toward ''unimodal'').'
+  original: spec null (bin-level residual bootstrap)
+  revised: spec null primary + sample-level null exploratory; validation failure reported
+  after_results_seen: false
+- step: step3
+  when: '2026-11-01T04:42:54'
+  what: Step 3 preregistration re-frozen after the pilot was re-run
+  why: 'The first freeze (prereg/step3_v1_superseded.yaml) carried pilot results computed
+    with the bin-level-residual null, which failed the planted validation. The pilot
+    was re-run with the sample-level null before any Q1 grid model was analysed; prereg/step3.yaml
+    is re-frozen from that pilot. Thresholds that changed: unimodality threshold and
+    four-way gap thresholds (both pilot-derived).'
+  original: step3_v1_superseded.yaml
+  revised: step3.yaml (re-frozen)
+  after_results_seen: false
+- step: step3
+  when: '2026-11-01T05:39:11'
+  what: Step 3 preregistration re-frozen a second time
+  why: The second freeze (step3_v2_superseded.yaml) used the sample-level null as
+    primary; it was replaced before any Q1 grid model was analysed by the spec null
+    (primary) + sample-level (exploratory). prereg/step3.yaml is re-frozen from the
+    third pilot run.
+  original: step3_v2_superseded.yaml
+  revised: step3.yaml
+  after_results_seen: false
+- step: step3
+  when: '2026-11-01T07:24:34'
+  what: MAttr lineage checkpoints
+  why: The lineage warm start (initialize from the previous checkpoint standardized
+    ranks; cold run on a random 20% of pairs; Spearman cold vs warm) runs on every
+    fifth log-spaced checkpoint plus the final one (the cadence the spec uses for
+    tuning/twin-sharing lineage) for the four Step 4 cells, seed 0, w transition,
+    instead of all 41 checkpoints (~4 GPU-hours per cell at the measured MAttr cost).
+  original: all 40 log-spaced checkpoints
+  revised: every fifth + final, 4 cells, seed 0
+  after_results_seen: false
+- step: all
+  when: '2026-11-02T10:16:20'
+  what: Analysis code revised after the prereg freezes
+  why: 'Each stepN.yaml stores the sha256 of the analysis code at freeze time. After
+    freezing, the analysis code was changed only for execution fixes and reporting:
+    OOM batching/host-side activations, resumable per-seed caching, claim-based parallel
+    workers with OOM retry, plot/reporting fixes, registry rows, the circuit-alignment
+    init filter, and the exploratory sample-level null. No registered threshold, statistic
+    or decision rule changed except where logged in its own entry above. The code
+    hash at analysis time differs from the frozen hash for this reason.'
+  original: null
+  revised: null
+  after_results_seen: false
+- step: step3
+  when: '2026-11-02T18:51:17'
+  what: Unimodality test v2 gate failed; v3 replaces it
+  why: 'The frozen v2 parametric test (prereg/step3_unimodality_v2.yaml) failed its
+    planted gate on one support (component 5, 209 bins: two-bump detection 0.93 <
+    0.95; all other supports passed). Scoring was stopped after 5 models (dm12_dmlp16,
+    seen: v2 unimodal 0.38-0.59). v3 changes only (a) the H1 candidate-centre budget
+    48 -> 96 and (b) planted bump centres jittered uniformly within their bin (v2
+    planted them on the fitting lattice, favouring the fit). Both changes were developed
+    on planted data only. v3 is frozen in prereg/step3_unimodality_v3.yaml before
+    its gate and scoring run.'
+  original:
+    MAX_CENTERS: 48
+    planted_centres: bin centres
+  revised:
+    MAX_CENTERS: 96
+    planted_centres: jittered within bin
+  after_results_seen: true
+- step: step3
+  when: '2026-11-02T18:51:32'
+  what: v3 prereg re-frozen once before use
+  why: The first v3 freeze (18:51:21) captured the code before the MAX_CENTERS=96
+    edit had been applied (edit failed silently). It was deleted and re-frozen with
+    the intended code before the planted gate or any scoring ran.
+  original: null
+  revised: null
+  after_results_seen: false
+- step: step3
+  when: '2026-11-02T20:09:59'
+  what: Unimodality test v3 gate failed; v4 replaces it
+  why: 'v3 (prereg/step3_unimodality_v3.yaml) failed its all-support planted gate:
+    with planted bump centres jittered off the bin lattice, two-bump detection fell
+    to 0.72-0.92 on the small supports (14-33 bins). Its scoring was stopped after
+    67 models (values not inspected). v4 changes, developed on planted data only:
+    (a) candidate centres on a 3x3 sub-bin lattice (H1 budget 128, H0 budget 400);
+    (b) a per-support gate: only supports passing 95/95 at sample SD 1 enter the neuron-level
+    test, with alpha_map fixed at 0.05/7; Q1 is not measured unless >= 4 supports
+    validate. On development draws 4 of 7 supports passed (components 0, 2, 5, 6).'
+  original:
+    gate: all testable supports
+  revised:
+    gate: per support; >= 4 validated
+  after_results_seen: true
+- step: step3
+  when: '2026-11-02T22:24:22'
+  what: v4 unimodality script edited after freeze (I/O only)
+  why: score_model cache writes made atomic (tmp file + rename) so a reboot cannot
+    leave a truncated cache; no statistic, threshold or rule changed. The code hash
+    differs from prereg/step3_unimodality_v4.yaml for this reason only.
+  original: null
+  revised: null
+  after_results_seen: false
+- step: step1b
+  when: '2026-11-04T01:48:43'
+  what: Step 1b analysis not run
+  why: scripts/step1b_analysis.py brought the host down twice (2026-11-03 and 2026-11-04,
+    both during the seed-5 MAttr stage, with unimodality re-scoring running alongside).
+    At the user's instruction it is removed from the follow-up queue. The seeds 5-9
+    models are trained and kept; prereg/step1b.yaml stays frozen and unscored, so
+    the Step 1 stop rule is not lifted.
+  original: run step1b analysis
+  revised: excluded
+  after_results_seen: false
+- step: step3_unimodality_v4
+  when: '2026-11-05T03:50:49'
+  what: Re-score scope and thread cap
+  why: 'Execution-only changes to scripts/step3_unimodality_v2.py after the v4 freeze:
+    (1) --only takes a comma-separated cell list and scores.parquet is assembled from
+    every cached model; (2) torch thread count capped via UNI_THREADS (host resets
+    coincided with concurrent 14-thread scoring + GPU work). Scope: re-scoring is
+    completed only for the models the registered v4 statistics use (Q1 rule: d_mlp=256
+    column; dropout arm: dm8/dm64 at d_mlp=256). 31 models (dm6 and dm8 at d_mlp 16/32/64,
+    dm64_dmlp64_s4) stay unscored; they feed only the reported-not-judged grid table,
+    which is reported as partial. Test, thresholds and gate unchanged.'
+  original: score all 130 models
+  revised: score the 99 models covering every registered statistic
+  after_results_seen: false
+- step: step3_plateau
+  when: '2026-11-05T07:28:32'
+  what: Warm start from the original 30k weights
+  why: 'Plateau runs other than dm64_dmlp256 continue from the original step3 step-30000
+    weights instead of recomputing steps 1..30000. Justification: training is deterministic
+    and seeded per step; the recomputed dm64_dmlp256 30k checkpoints are bit-identical
+    to the originals for 5/5 seeds, so recomputation reproduces the same weights.
+    The original runs kept no optimizer state, so Adam moments are re-estimated at
+    the 30k weights by 1000 lr=0 steps over the original data steps 29001..30000 (bias-corrected;
+    parameters asserted unchanged); steps 30001.. use the original planned data stream.
+    Checkpoints, hashes and eval history up to 30k are copied, the plateau rule is
+    applied to the original history. Smoke test (scratch, dm8_dmlp32): eval excess
+    at 30.5k/31k continues the 30k values without a spike. Warm-started cells are
+    excluded from the 30k-identity statistic.'
+  original: recompute steps 1..60000 for every cell (~31 h)
+  revised: dm64_dmlp256 from scratch; others warm-started (~15 h)
+  after_results_seen: false

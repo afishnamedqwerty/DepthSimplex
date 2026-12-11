@@ -1,0 +1,12 @@
+# Anchor: published Simplex configuration on P2 (custom model is bias-free; TL twin keeps default biases).
+name: anchor
+process: p2
+n_layers: 4
+d_model: 128
+n_heads: 4
+d_head: 32
+d_mlp: 512
+context: 128
+vocab: 4
+init_std: 0.02
+seeds: [0, 1, 2, 3, 4]

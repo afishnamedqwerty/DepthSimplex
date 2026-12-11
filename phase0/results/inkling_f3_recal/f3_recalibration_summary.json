@@ -1,0 +1,267 @@
+{
+  "tier1_continuous": {
+    "before_recal": {
+      "heldout_tier3": {
+        "n_total": 50,
+        "flips": {
+          "n": 38,
+          "edit_matches_dst_rate": 0.6052631578947368,
+          "ood_3digit_flip_rate": 0.5833333333333334,
+          "n_ood_3digit": 24,
+          "mean_delta_p_dst": 0.4261945727249129,
+          "mean_prob_tv": 54.51810415667531,
+          "by_transition": {
+            "echo->recovery": {
+              "n": 3,
+              "matches": 3,
+              "rate": 1.0,
+              "delta_p": 0.15156044562657675
+            },
+            "echo->step2": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.6178945228457451
+            },
+            "recovery->echo": {
+              "n": 3,
+              "matches": 0,
+              "rate": 0.0,
+              "delta_p": 0.15156310268988213
+            },
+            "recovery->step2": {
+              "n": 8,
+              "matches": 7,
+              "rate": 0.875,
+              "delta_p": 0.6192985102243256
+            },
+            "step2->echo": {
+              "n": 8,
+              "matches": 3,
+              "rate": 0.375,
+              "delta_p": 0.42374498925801163
+            },
+            "step2->recovery": {
+              "n": 8,
+              "matches": 2,
+              "rate": 0.25,
+              "delta_p": 0.24981486749658188
+            }
+          }
+        },
+        "preserving": {
+          "n": 12,
+          "invariance_kept_rate": 0.6666666666666666,
+          "edit_matches_class_rate": 0.8333333333333334,
+          "mean_prob_tv": 39.18516492191702
+        }
+      },
+      "zero_shot_d5": {
+        "d5_n": 143,
+        "d5_3class_auc": 0.9963456157945348,
+        "d5_3class_bacc": 0.9590913762976667,
+        "d5_binary_recov_auc": 0.9945721583652618,
+        "d357_within_prompt_pair_acc": 1.0,
+        "d357_n_pairs": 40
+      }
+    },
+    "after_recal": {
+      "heldout_tier3": {
+        "n_total": 50,
+        "flips": {
+          "n": 38,
+          "edit_matches_dst_rate": 0.7631578947368421,
+          "ood_3digit_flip_rate": 0.8333333333333334,
+          "n_ood_3digit": 24,
+          "mean_delta_p_dst": 0.6295091072085932,
+          "mean_prob_tv": 73.04091323676862,
+          "by_transition": {
+            "echo->recovery": {
+              "n": 3,
+              "matches": 3,
+              "rate": 1.0,
+              "delta_p": 0.015970746676127117
+            },
+            "echo->step2": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.7497110664844513
+            },
+            "recovery->echo": {
+              "n": 3,
+              "matches": 0,
+              "rate": 0.0,
+              "delta_p": 0.016155933495610952
+            },
+            "recovery->step2": {
+              "n": 8,
+              "matches": 6,
+              "rate": 0.75,
+              "delta_p": 0.761948139692322
+            },
+            "step2->echo": {
+              "n": 8,
+              "matches": 4,
+              "rate": 0.5,
+              "delta_p": 0.50625406333711
+            },
+            "step2->recovery": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.9602074846625328
+            }
+          }
+        },
+        "preserving": {
+          "n": 12,
+          "invariance_kept_rate": 0.5,
+          "edit_matches_class_rate": 0.75,
+          "mean_prob_tv": 48.065885614758976
+        }
+      },
+      "zero_shot_d5": {
+        "d5_n": 143,
+        "d5_3class_auc": 0.9959069311397801,
+        "d5_3class_bacc": 0.9423373419673142,
+        "d5_binary_recov_auc": 0.9968071519795657,
+        "d357_within_prompt_pair_acc": 1.0,
+        "d357_n_pairs": 40
+      }
+    }
+  },
+  "bitmasks_only": {
+    "before_recal": {
+      "heldout_tier3": {
+        "n_total": 50,
+        "flips": {
+          "n": 38,
+          "edit_matches_dst_rate": 0.631578947368421,
+          "ood_3digit_flip_rate": 0.5,
+          "n_ood_3digit": 24,
+          "mean_delta_p_dst": 0.3492186892263386,
+          "mean_prob_tv": 48.38236314672548,
+          "by_transition": {
+            "echo->recovery": {
+              "n": 3,
+              "matches": 3,
+              "rate": 1.0,
+              "delta_p": 0.7596361637115479
+            },
+            "echo->step2": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.33957964181900024
+            },
+            "recovery->echo": {
+              "n": 3,
+              "matches": 2,
+              "rate": 0.6666666666666666,
+              "delta_p": 0.7595746417840322
+            },
+            "recovery->step2": {
+              "n": 8,
+              "matches": 7,
+              "rate": 0.875,
+              "delta_p": 0.24363352358341217
+            },
+            "step2->echo": {
+              "n": 8,
+              "matches": 2,
+              "rate": 0.25,
+              "delta_p": 0.2992227770946556
+            },
+            "step2->recovery": {
+              "n": 8,
+              "matches": 2,
+              "rate": 0.25,
+              "delta_p": 0.20664877926719782
+            }
+          }
+        },
+        "preserving": {
+          "n": 12,
+          "invariance_kept_rate": 0.5,
+          "edit_matches_class_rate": 0.75,
+          "mean_prob_tv": 50.16961217009035
+        }
+      },
+      "zero_shot_d5": {
+        "d5_n": 143,
+        "d5_3class_auc": 0.9902024161230994,
+        "d5_3class_bacc": 0.9440618540217677,
+        "d5_binary_recov_auc": 0.9808429118773947,
+        "d357_within_prompt_pair_acc": 0.975,
+        "d357_n_pairs": 40
+      }
+    },
+    "after_recal": {
+      "heldout_tier3": {
+        "n_total": 50,
+        "flips": {
+          "n": 38,
+          "edit_matches_dst_rate": 0.8157894736842105,
+          "ood_3digit_flip_rate": 0.875,
+          "n_ood_3digit": 24,
+          "mean_delta_p_dst": 0.6947715797363535,
+          "mean_prob_tv": 79.45336816185399,
+          "by_transition": {
+            "echo->recovery": {
+              "n": 3,
+              "matches": 3,
+              "rate": 1.0,
+              "delta_p": 0.3257204095522563
+            },
+            "echo->step2": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.7932730168104172
+            },
+            "recovery->echo": {
+              "n": 3,
+              "matches": 1,
+              "rate": 0.3333333333333333,
+              "delta_p": 0.32574406266212463
+            },
+            "recovery->step2": {
+              "n": 8,
+              "matches": 6,
+              "rate": 0.75,
+              "delta_p": 0.7196684288792312
+            },
+            "step2->echo": {
+              "n": 8,
+              "matches": 5,
+              "rate": 0.625,
+              "delta_p": 0.5883152700262144
+            },
+            "step2->recovery": {
+              "n": 8,
+              "matches": 8,
+              "rate": 1.0,
+              "delta_p": 0.9546091109514236
+            }
+          }
+        },
+        "preserving": {
+          "n": 12,
+          "invariance_kept_rate": 0.5,
+          "edit_matches_class_rate": 0.75,
+          "mean_prob_tv": 53.06695186098417
+        }
+      },
+      "zero_shot_d5": {
+        "d5_n": 143,
+        "d5_3class_auc": 0.9942168701711802,
+        "d5_3class_bacc": 0.946745697285321,
+        "d5_binary_recov_auc": 0.9888250319284801,
+        "d357_within_prompt_pair_acc": 0.975,
+        "d357_n_pairs": 40
+      }
+    }
+  },
+  "elapsed_sec": 233.58427596092224
+}

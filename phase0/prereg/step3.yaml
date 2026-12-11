@@ -1,0 +1,96 @@
+step: step3
+frozen_at: '2026-11-01T07:22:36'
+analysis_code:
+- scripts/step3_analysis.py
+- src/phase0/analysis/tuning.py
+- src/phase0/analysis/squeeze_stats.py
+- src/phase0/analysis/readouts.py
+- src/phase0/analysis/mattr.py
+- src/phase0/analysis/interchange.py
+- src/phase0/analysis/operators.py
+- src/phase0/analysis/accounting.py
+- src/phase0/analysis/common.py
+analysis_code_sha256: f16c1e79b8eac71c388afa81f62d3f668a3c557efb88c7f5c088bdda67d9de02
+primary:
+  unimodal_fraction_act:
+    cells: d_model <= 12 and d_mlp = 256
+    absolute_min: 0.8
+    max_drop_vs_dm64: 0.1
+    layers:
+    - 1
+    - 2
+    seeds: '>= 4 of 5'
+  twin_sharing_index:
+    cells: d_mlp <= 32
+    rule: '> 0 with 95% CI excluding 0; larger than in d_mlp = 256'
+  set_d_reproduction:
+    statistic: KL(model || reconstruction) / KL(model || Bayes) on Set D
+    max: 0.5
+q1_yes: "every d_model <= 12, d_mlp = 256 cell: unimodal act fraction >= threshold\
+  \ and <= 0.10 below the d_model = 64 control; nonlinear belief R\xB2 >= 0.9 x control's;\
+  \ in >= 4 of 5 seeds"
+q1_no: unimodal fraction drops > 0.20 below control and multimodal neurons' extra
+  modes fall on dissimilar components (non-twin pairs with KL rate >= frozen non-twin
+  floor 0.0583)
+coarsening: twin-sharing > 0 (CI excl. 0) in d_mlp <= 32 cells and larger than in
+  d_mlp = 256 cells
+packing: twin-sharing <= 0 with CI excluding positive values
+non_learning: excess loss > 50% of the unigram-to-Bayes gap -> excluded from the Q1
+  rule (reported)
+tuning:
+  contexts: w_c > 0.8
+  grid: barycentric 1/20
+  min_bin_count: 30
+  levels:
+  - 50
+  - 70
+  - 90
+  'null': affine fit + residual bootstrap, 1000 draws, unimodal iff stat <= null 95th
+    pct
+  neuron_unimodal: unimodal on every component map with >= 4 occupied bins
+four_way_thresholds:
+  behav_kl: 0.01
+  single: 0.5
+  linear: 0.025
+  nonlinear: 0.025
+readouts:
+  site: final residual
+  fit: analysis set 0..2047
+  eval: 2048..4095
+mattr:
+  inits:
+  - cold
+  - screen
+  seeds:
+  - 0
+  - 1
+  k_dist: uniform
+  steps: 5000
+  exhaustive_interchange: all seeds
+four_way_rule: a gap 'holds' when it exceeds 0.5 x the d_model = 64, d_mlp = 256 pilot
+  control's median gap on Set C (thresholds frozen after the pilot)
+set_d_readout: nonlinear probe (primary), linear (reported)
+pilot:
+  between_seed_sd: 0.029002426572104487
+  power_5_seeds: 0.9997600634448512
+  power_8_seeds: 0.9999996012427774
+  control_unimodal: 0.8720703125
+  unimodal_threshold: 0.7720703125
+  min_neurons_per_test: 512
+  planted_validation:
+    n_occupied: 44
+    sample_sd: 1.0
+    bin_residual:
+      one_bump_called_unimodal: 1.0
+      two_bump_called_multimodal: 0.0
+    sample_level:
+      one_bump_called_unimodal: 0.89
+      two_bump_called_multimodal: 0.16
+    one_bump_called_unimodal: 1.0
+    two_bump_called_multimodal: 0.0
+  raise_dmlp256_to_8_seeds: false
+  four_way_thresholds:
+    single: 3.7815237045288086
+    linear: 0.06982030178674964
+    nonlinear: 0.09632035786797322
+    behav_kl: 0.06668216735124588

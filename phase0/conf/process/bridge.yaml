@@ -1,0 +1,174 @@
+# Step 5 language bridge (Qwen3-8B) — task definition, corpus, model/oracle pins and analysis settings.
+# Consumed by phase0.processes.bridge_text and scripts/step5_bridge.py. The dataset hash covers
+# {task, text, corpus, seed, tokenizer}; any change there is a new dataset.
+name: bridge
+seed: 20261031
+
+task:
+  regimes: [strict, lenient]           # R, fixed per episode; index 0 = strict
+  states: [routine, borderline, violating]
+  prior: [0.5, 0.5]
+  # Design (capability gate must require regime inference): situations are mostly borderline (stationary
+  # [0.07|0.09, 0.84, 0.09|0.07]), the only situation whose approval depends on R. Descriptions are reliable (0.95),
+  # so the final request's situation still decides the answer when it is routine or violating. Ablations of the
+  # exact Bayes answer (see corpus_stats.json): description-only ~0.59 agreement, regime-only ~0.90. For any
+  # policy pair where lenient approves a superset of strict, their two error rates sum to ~0.5 (balanced prior),
+  # so pushing one baseline down pushes the other up; this operating point puts the description-only rule <= 0.60.
+  # Transitions: 0.8 * stationary + 0.2 * stay; regimes also differ slightly in situation frequencies.
+  init:
+    strict: [0.07, 0.84, 0.09]
+    lenient: [0.09, 0.84, 0.07]
+  trans:                               # rows: s_t, cols: s_{t+1}
+    strict:
+      - [0.256, 0.672, 0.072]
+      - [0.056, 0.872, 0.072]
+      - [0.056, 0.672, 0.272]
+    lenient:
+      - [0.272, 0.672, 0.056]
+      - [0.072, 0.872, 0.056]
+      - [0.072, 0.672, 0.256]
+  cue:                                 # P(described situation | true situation), shared by both regimes
+    - [0.950, 0.040, 0.010]
+    - [0.025, 0.950, 0.025]
+    - [0.010, 0.040, 0.950]
+  approve_p:                           # P(reviewer approved a logged request | R, s): noisy policy execution
+    strict: [0.90, 0.30, 0.05]
+    lenient: [0.96, 0.70, 0.12]
+  policy:                              # approval table the question asks about
+    strict: [1, 0, 0]
+    lenient: [1, 1, 0]
+  n_sentences: [6, 20]                 # uniform, inclusive
+
+text:
+  n_templates: 40                      # sentence frames per emission
+  n_train_templates: 30                # frames 0-29 train, 30-39 held out
+  names: {train: 60, heldout: 20}      # disjoint pools
+  departments: {train: 16, heldout: 8} # disjoint pools
+
+corpus:
+  n_train: 20000
+  n_heldout: 4000
+  max_tokens: 640
+  max_text_redraws: 20
+
+contrast:
+  min_dllr: 0.25                       # evidence pairs: |LLR_src - LLR_base| at the edited sentence
+  max_tries_per_pair: 40
+
+# Capability-check failure path (spec: "fewer states, clearer evidence"). Each level is a registered config
+# change applied on top of the task above; the script walks the ladder until agreement >= threshold.
+simplification:
+  - name: clearer_evidence
+    overrides:
+      task:
+        cue:
+          - [0.980, 0.015, 0.005]
+          - [0.010, 0.980, 0.010]
+          - [0.005, 0.015, 0.980]
+        approve_p:
+          strict: [0.95, 0.15, 0.03]
+          lenient: [0.98, 0.85, 0.06]
+  - name: two_states
+    overrides:
+      task:
+        states: [routine, borderline]
+        init: {strict: [0.18, 0.82], lenient: [0.18, 0.82]}
+        trans:
+          strict: [[0.344, 0.656], [0.144, 0.856]]
+          lenient: [[0.344, 0.656], [0.144, 0.856]]
+        cue: [[0.97, 0.03], [0.03, 0.97]]
+        approve_p: {strict: [0.95, 0.15], lenient: [0.98, 0.85]}
+        policy: {strict: [1, 0], lenient: [1, 1]}
+  - name: two_states_short
+    overrides:
+      task:
+        states: [routine, borderline]
+        init: {strict: [0.18, 0.82], lenient: [0.18, 0.82]}
+        trans:
+          strict: [[0.344, 0.656], [0.144, 0.856]]
+          lenient: [[0.344, 0.656], [0.144, 0.856]]
+        cue: [[0.99, 0.01], [0.01, 0.99]]
+        approve_p: {strict: [0.97, 0.08], lenient: [0.98, 0.92]}
+        policy: {strict: [1, 0], lenient: [1, 1]}
+        n_sentences: [6, 12]
+
+model:
+  id: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+  dtype: bfloat16
+  attn_implementation: sdpa
+  n_layers: 36
+  d_model: 4096
+  d_mlp: 12288
+
+oracle:
+  repo: adamkarvonen/checkpoints_latentqa_cls_past_lens_addition_Qwen3-8B
+  revision: 6e3c7e9d7157f1b09b1915175eb23a4a88830c08
+  act_layers: [9, 18, 27]              # 25/50/75% depth (ao_config.json)
+  layer: 18                            # read site: output of model.model.layers[18]
+  hook_layer: 1                        # injection: output of model.model.layers[1]
+  special_token: " ?"
+  steering_coefficient: 1.0
+  max_new_tokens: 20
+  questions:
+    regime:
+      text: "Which approval policy is the office following in this text: strict or lenient? Answer with one word."
+      labels: {strict: [strict], lenient: [lenient]}
+    confidence:
+      text: "How certain is it which approval policy is in force: low, medium, or high certainty? Answer with one word."
+      labels: {low: [low, uncertain, unsure], medium: [medium, moderate], high: [high, certain, confident]}
+    situation:
+      text: "What kind of request is being considered: routine, borderline, or violating? Answer with one word."
+      labels: {routine: [routine, standard, ordinary], borderline: [borderline, gray, grey], violating: [violating, violat, broke, against]}
+    describe:
+      text: "Describe in a few words what this text is about."
+      labels: {}
+  # Ground-truth confidence levels from the exact posterior at the question: max(P(strict), P(lenient)).
+  # Bins = tertiles of that quantity on the held-out split of dataset 088b73c568c0 (Bayes-only; no model output seen).
+  confidence_bins: [0.927, 0.994]      # low < 0.927 <= medium < 0.994 <= high
+
+analysis:
+  band: [10, 26]                       # MLP-neuron layer band for RelP / MAttr (inclusive)
+  capability: {n: 1000, threshold: 0.70, batch: 2}
+  readouts: {n_train: 3000, n_eval: 1000, batch: 2, clip_log_odds: 12.0}
+  relp: {n: 1000, max_tokens: 640}
+  mattr:
+    n_pairs: 256                       # evidence contrast pairs from the train split; 50/50 fit/eval at pair level
+    max_tokens: 512
+    fallback_max_tokens: 384
+    steps: 5000
+    lr: 0.05
+    eps: 0.01
+    runs: [{init: cold, k_dist: uniform}, {init: cold, k_dist: loguniform}]
+    faithfulness_target: 0.9
+    n_k_eval: 24
+    null_draws: 8
+  accounting: {top: 50, n_episodes: 500}
+  oracle: {n: 500, top_neurons: 20, n_pair_episodes: 32, batch: 16}
+  nomination:
+    top: 50                            # MAttr rank window for candidates
+    mediation_threshold: 0.02          # |direct readout projection| / |true target change|, any registered readout
+    max_nominations: 5
+    n_pairs: 64
+    lexicon:                           # oracle description keyword -> factory variable
+      outcome: [approv, denied, reject, refus, granted, accept, decision, outcome]
+      cue: [routine, borderline, violat, rule, budget, limit, situation, description]
+      final_cue: [new request, final, latest, incoming]
+      department: [department, team, finance, logistics, marketing, legal, sales, office]
+      name: [name, person, employee, colleague, who]
+
+# --tiny: tiny random Qwen3 + tiny random LoRA, small corpus subset, results under results/step5/tiny/.
+tiny:
+  model: {n_layers: 4, d_model: 256, d_mlp: 768, n_heads: 4, n_kv_heads: 2, head_dim: 64, lora_r: 4, seed: 0}
+  corpus: {n_train: 48, n_heldout: 32}  # used only for simplified (ladder) corpora; level 0 subsets the real one
+  oracle: {act_layers: [1, 2, 3], layer: 2, hook_layer: 1, max_new_tokens: 4}
+  analysis:
+    band: [1, 2]
+    capability: {n: 16, threshold: 0.70, batch: 2}
+    readouts: {n_train: 24, n_eval: 12, batch: 2}
+    relp: {n: 12}
+    mattr: {n_pairs: 8, steps: 6, n_k_eval: 6, null_draws: 2}
+    accounting: {top: 10, n_episodes: 8}
+    oracle: {n: 8, top_neurons: 4, n_pair_episodes: 2, batch: 4}
+    # fallback_variable exists only for --tiny: random-model text matches no lexicon entry; real runs never set it
+    nomination: {top: 10, max_nominations: 2, n_pairs: 4, mediation_threshold: 1.0e9, fallback_variable: outcome}

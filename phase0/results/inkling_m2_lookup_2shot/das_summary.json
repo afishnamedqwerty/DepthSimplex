@@ -1,0 +1,77 @@
+{
+  "primary": "P3",
+  "boundaries": {
+    "P1": {
+      "fp32": {
+        "all_groups": 48,
+        "base_top1": 48,
+        "eligible_groups": 48,
+        "trained_both": 0,
+        "ci95_conditional": [
+          6.938893903907228e-18,
+          0.07410012966611748
+        ],
+        "ci95_all": [
+          6.938893903907228e-18,
+          0.07410012966611748
+        ],
+        "random_both": 0
+      },
+      "paired_eligible": 0,
+      "portable_both": 0,
+      "probe": {
+        "n_rows": 384,
+        "correct": 365,
+        "answer_matched_both": 46
+      }
+    },
+    "P2": {
+      "fp32": {
+        "all_groups": 48,
+        "base_top1": 48,
+        "eligible_groups": 48,
+        "trained_both": 0,
+        "ci95_conditional": [
+          6.938893903907228e-18,
+          0.07410012966611748
+        ],
+        "ci95_all": [
+          6.938893903907228e-18,
+          0.07410012966611748
+        ],
+        "random_both": 0
+      },
+      "paired_eligible": 0,
+      "portable_both": 0,
+      "probe": {
+        "n_rows": 384,
+        "correct": 367,
+        "answer_matched_both": 44
+      }
+    },
+    "P3": {
+      "fp32": {
+        "all_groups": 48,
+        "base_top1": 48,
+        "eligible_groups": 48,
+        "trained_both": 1,
+        "ci95_conditional": [
+          0.003687110977510649,
+          0.10899217995251861
+        ],
+        "ci95_all": [
+          0.003687110977510649,
+          0.10899217995251861
+        ],
+        "random_both": 0
+      },
+      "paired_eligible": 0,
+      "portable_both": 0,
+      "probe": {
+        "n_rows": 384,
+        "correct": 365,
+        "answer_matched_both": 44
+      }
+    }
+  }
+}

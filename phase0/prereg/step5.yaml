@@ -1,0 +1,135 @@
+# Step 5 preregistration: language bridge and activation oracle (Qwen3-8B).
+# Frozen before any Qwen3-8B output on the bridge task is seen. Any later change is logged in
+# prereg/step5_deviations.yaml (what, why, original and revised results); the analysis script appends there
+# automatically when the analysis-code hash below no longer matches, and when the capability gate simplifies the task.
+step: 5
+frozen: "2026-10-31"
+analysis_code_files:
+  - src/phase0/analysis/oracle.py
+  - src/phase0/processes/bridge_text.py
+  - scripts/step5_bridge.py
+analysis_code_sha256: c85865deb4faefe8b67aff541e20359eb84e164520ca742d796be08eef06fc73   # sha256 over the three files, in order
+config: conf/process/bridge.yaml
+config_sha256: 1d28453a8f6904551367d00dc6ed64da6c6b4604bb72154c89261ed1856d2e16
+dataset_hash: 088b73c568c0            # 20,000 train / 4,000 held-out-template episodes (supersedes 97523345d449)
+model: {id: Qwen/Qwen3-8B, revision: b968826d9c46dd6066d109eabc6255188de91218, dtype: bfloat16, quantization: none}
+oracle:
+  repo: adamkarvonen/checkpoints_latentqa_cls_past_lens_addition_Qwen3-8B
+  revision: 6e3c7e9d7157f1b09b1915175eb23a4a88830c08
+  read_site: output of model.model.layers[18], question token, adapter disabled
+  injection: output of model.model.layers[1], K = 1 " ?" placeholder, norm-matched addition, coefficient 1.0, prefill only
+  decoding: greedy, max_new_tokens 20, enable_thinking false
+unit_of_replication: >-
+  One pretrained model, so there are no training seeds. Intervals are percentile bootstraps (10,000 resamples) over
+  episodes (oracle, capability) or neurons (sign agreement); paired over episodes for control differences.
+
+gate:
+  capability:
+    statistic: >-
+      agreement between Qwen3-8B's answer (argmax of first-token Yes vs No probability mass at the answer position,
+      chat template, thinking disabled) and the Bayes answer, on 1,000 held-out-template episodes
+    threshold: 0.70
+    on_fail: >-
+      walk the simplification ladder registered in conf/process/bridge.yaml (clearer_evidence -> two_states ->
+      two_states_short), rebuilding the corpus, logging a deviation and re-checking at each level; if every level
+      fails, Step 5 stops and is reported as "model cannot do the task".
+    secondary_exploratory:
+      statistic: >-
+        the same agreement restricted to the regime-dependent subset (episodes where knowing R = strict vs
+        R = lenient flips the Bayes answer; ~80% of held-out episodes), reported next to the gate; not a gate
+    reported_alongside:
+      description_only_baseline: >-
+        exact ablation of Bayes reading only the final request's description (and the log length): 0.591
+        agreement on held-out (0.487 on the regime-dependent subset)
+      regime_only_baseline: >-
+        exact ablation of Bayes reading the whole log but ignoring the final request: 0.905 agreement on held-out
+      design_note: >-
+        lenient approves a superset of what strict approves, so the two ablations' error rates sum to ~0.5;
+        the task sits at the description-only <= 0.60 end (passing the 70% gate requires regime inference)
+      always_yes_baseline: 0.513
+
+primary:
+  - id: oracle_regime_vs_no_activation
+    statistic: >-
+      oracle regime accuracy with the whole layer-18 question-token residual minus accuracy with no activation
+      (same prompt, placeholder left unsteered); 500 held-out-template episodes; truth = Bayes MAP regime;
+      answer = keyword parse of the greedy generation (unparsed counts as wrong)
+    threshold: ">= 0.15 (15 points)"
+    adjustable_by_pilot: false
+
+acceptance:
+  - id: regime_readout_r2
+    statistic: >-
+      held-out-template R² of the ridge readout of the regime log-odds (clipped to ±12), pooled over sentence
+      boundaries and the question token; fit on 3,000 train episodes (alpha by 5-fold CV grouped by episode,
+      1e-6..1e3), evaluated on 1,000 held-out-template episodes; best residual site
+    threshold: ">= 0.8"
+  - id: oracle_regime_vs_no_activation
+    threshold: ">= 0.15"
+  - id: oracle_regime_vs_shuffled
+    statistic: acc(whole) - acc(shuffled), same episodes and parsing as the primary
+    threshold: ">= 0.10"
+  - id: oracle_confidence_accuracy
+    statistic: >-
+      accuracy on low / medium / high confidence (truth: max(P(strict), P(lenient)) at the question, bins
+      [0.927, 0.994] = Bayes-only tertiles on the held-out split), with the three controls
+    threshold: reported separately; never pooled with or substituted for the regime or situation scores
+  - id: oracle_situation_accuracy
+    statistic: "accuracy on routine / borderline / violating (truth = MAP situation of the final request), with controls"
+    threshold: reported separately
+  - id: write_description_sign_agreement
+    statistic: >-
+      over the top-20 MAttr neurons (primary run: cold init, uniform budget): fraction whose oracle sign
+      sign(mean_e[s(h_e) - s(h_e - a_n,e d_n)]) equals the measured sign sign(mean_e[a_n,e (w_R . d_n)]), where
+      s = log P(strict) - log P(lenient) first-token mass of the oracle answer to the regime question, h_e the residual
+      at the smallest oracle layer (9/18/27) at or above the neuron's layer, a_n,e the neuron's activation at the
+      question token, d_n its down_proj column, w_R the regime log-odds readout at the neuron's output site; 32
+      held-out-template episodes
+    threshold: ">= 0.70"
+  - id: nomination_loop
+    statistic: every registered interchange prediction (prereg/step5_nominations.yaml) evaluated and reported
+    threshold: all evaluated, pass or fail
+
+operational_definitions:
+  no_activation_control: the identical oracle prompt with the " ?" placeholder present and no injection
+  shuffled_control: >-
+    each episode receives the layer-18 question-token residual of a different held-out episode (uniform random
+    derangement, fixed seed)
+  random_direction_control: Gaussian direction scaled to the norm of the episode's own residual
+  contrastive_pairs: (h, h - a_n d_n) per top neuron, as in write_description_sign_agreement
+  mattr: >-
+    band MLP neurons of layers 10-26 (narrowed and logged if OOM); 256 evidence contrast pairs from the train
+    split (one evidence sentence changed, |delta LLR| >= 0.25, equal token length), 50/50 fit/eval at the pair
+    level; soft interchange z <- alpha z_base + (1 - alpha) z_src with alpha = sigmoid_topk(S, k); loss = squared
+    error of the decoded regime log-odds at the question token (readout at the output of layer 26) against the
+    base value; Adam lr 0.05 eps 1e-2, 5,000 steps, budgets uniform and log-uniform; batch 1, 512 tokens (384
+    fallback), per-layer activation checkpointing
+  mediation: >-
+    a top-50 MAttr neuron is mediated by a registered readout when, on the MAttr evaluation pairs, the mean
+    |delta a_n (w_X . d_n)| is >= 0.02 of the mean |true change in X| for any X in {regime log-odds at the
+    question, regime log-odds at the edited sentence, per-sentence LLR at the edited sentence, state posterior at
+    the question}; otherwise it is a nomination candidate (at most 5, by MAttr rank)
+  nomination_pass_rule: >-
+    for a candidate variable taken from the oracle description (keyword lexicon in the config) and its factory
+    contrast (64 held-out pairs differing only in that variable): single-neuron interchange source -> base;
+    per-pair transfer fraction of the Yes-No logit difference over pairs with |source - base| >= 0.05; pass iff
+    the 95% bootstrap interval of the mean excludes 0 from above and >= 5 pairs are valid. Each prediction is
+    appended to prereg/step5_nominations.yaml before its interchange runs. The oracle never forecasts numbers.
+
+decision_rules:
+  - if: capability gate fails at every simplification level
+    then: Step 5 reports "no belief to read"; no oracle conclusions are drawn
+  - if: oracle_regime_vs_no_activation < 0.15 or oracle_regime_vs_shuffled < 0.10
+    then: >-
+      the oracle fails its controls: it is restricted to nomination with mandatory controls, or dropped;
+      open-vocabulary content then comes from neuron labels and factory contrasts only
+  - if: both oracle control thresholds pass
+    then: the oracle may describe registered belief variables, always with the three controls reported
+
+exploratory:
+  - readout layer profiles for within-regime state (joint), marginal state and per-sentence LLR
+  - RelP per-neuron AUROC against the regime label (true regime and Bayes MAP regime)
+  - MAttr k*, faithfulness curves, CPR-style nulls (random units, norm-matched units, random residual directions)
+  - direct-accounting tables for the top-50 MAttr neurons
+  - oracle accuracy against the true (not MAP) regime; argmax-of-label-mass accuracy
+multiple_comparisons: none applied to the primary statistic; exploratory results carry uncorrected intervals

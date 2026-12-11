@@ -1,0 +1,15 @@
+# Q1 squeeze grid on P3-G: d_model x d_mlp, attention fixed at 4 x 16, 3 layers.
+name: q1
+process: p3g
+n_layers: 3
+d_models: [4, 6, 8, 12, 24, 64]
+d_mlps: [16, 32, 64, 256]
+n_heads: 4
+d_head: 16
+context: 256
+vocab: 4
+init_std: 0.02
+seeds: [0, 1, 2, 3, 4]
+dropout_arm: {d_models: [8, 64], d_mlp: 256, dropout: 0.1}
+pilot: {d_models: [8, 24, 64], d_mlp: 256, seeds: [0, 1]}
+extend_cells: [dm64_dmlp32, dm8_dmlp32]   # Step 4 cells; d_mlp=256 cells always eligible for the plateau extension

@@ -1,0 +1,57 @@
+step: step1
+frozen_at: '2026-10-31T09:14:05'
+analysis_code:
+- scripts/step1_analysis.py
+- src/phase0/analysis/readouts.py
+- src/phase0/analysis/common.py
+- src/phase0/analysis/interchange.py
+- src/phase0/analysis/mattr.py
+- src/phase0/analysis/relp.py
+- src/phase0/analysis/accounting.py
+- src/phase0/analysis/operators.py
+- src/phase0/capture/full.py
+- src/phase0/model/hooks.py
+analysis_code_sha256: 39cda4d281a1ced80b10bc550b96c316d70ba1f951256fa73c6c7eb7eab2c11b
+primary:
+  belief_r2_block3:
+    site: resid_post.2
+    threshold: 0.975
+    rule: 5 of 5 custom seeds and TL run
+acceptance:
+  final_excess_loss:
+    max: 0.0005
+    rule: every seed, nats/token, held-out
+  untrained_r2:
+    range:
+    - 0.4
+    - 0.5
+    definition: step-1 checkpoint, resid_post.2
+  custom_vs_tl_block3:
+    max_abs_diff: 0.01
+  layer1_r2_vs_untrained:
+    max_abs_diff: 0.05
+    site: resid_post.0
+  readout_intervention_consistency:
+    min_fraction: 0.95
+    n_clamps: 500
+    site: resid_post.2
+    epsilon: 95th percentile of held-out L1 readout error at the site
+  mattr_vs_exhaustive:
+    min_spearman: 0.7
+    rule: both transitions, >= 1 initialization
+  accounting_residual:
+    max_fraction: 0.05
+    eps_align_l1: 0.1
+    rule: aligned sublayers
+    definition: single G = G_post; D(r) = simplex projection of G r + c; rho = D(r+)
+      - D(r) - sum of unit writes through G; fraction = sum|rho|_1 / sum|D(r+) - D(r)|_1
+      over held-out positions
+slope_fit:
+  rule: OLS of log(1-R2) on log(excess) over checkpoints with step >= 1 and excess
+    > 1e-3
+  published: 0.6
+readouts:
+  fit_sequences: analysis set 0..2047
+  eval_sequences: 2048..4095
+  positions: 1..127
+  alpha_grid: 1e-6..1e3, 5-fold CV by sequence

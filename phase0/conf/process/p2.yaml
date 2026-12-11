@@ -1,0 +1,13 @@
+# P2: the anchor process (exact Simplex setting). Frozen.
+name: p2
+status: frozen
+components: [[0.15, 0.6], [0.5, 0.66]]   # (x, alpha): Mess3A, Mess3B
+prior: [0.5, 0.5]
+context: 128                              # BOS + 127 tokens
+w_min: 0.05
+set_tolerances:
+  A: {w_tol: 0.01, eta_gap: 0.35}
+  B: {eta_tol: 0.01, w_gap: 0.35, evidence_tol: 0.2, relax: [{eta_tol: 0.02, evidence_tol: 0.3}]}
+  C: {next_tv: 0.004, fut_tv: 0.05}
+pool_size: 200000
+pool_lengths: [48, 64, 80, 96, 112, 127]

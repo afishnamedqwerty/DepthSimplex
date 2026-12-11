@@ -1,0 +1,47 @@
+step: step3_unimodality_v4
+frozen_at: '2026-11-02T20:10:02'
+analysis_code:
+- scripts/step3_unimodality_v2.py
+- src/phase0/analysis/unimodal_v2.py
+- src/phase0/analysis/squeeze_stats.py
+analysis_code_sha256: d414dc6ad31bed20579dde772a422c97664cb04585343d5d9e0cb9ce4ffd8874
+purpose: 'Replace the v1 tuning-map null (failed its planted validation: 0% two-bump
+  detection) with a parametric one-bump vs two-bump test, then re-score the existing
+  Step 3 models (no retraining). v4 supersedes v2 and v3 (prereg/step3_unimodality_v2.yaml,
+  _v3.yaml), whose all-support planted gates failed; their partial scoring was stopped
+  (results kept, not used).'
+test:
+  families: 'see src/phase0/analysis/unimodal_v2.py docstring (H0: affine + one bump/ridge
+    atom; H1: affine + two separated positive bumps)'
+  statistic: T = (SSE0 - SSE1) / SSE1, count-weighted
+  'null': parametric bootstrap from the H0 fit, sigma from min(SSE0, SSE1)/(n-7),
+    400 draws
+  map_multimodal: p < alpha_map and H1 smaller/larger peak ratio >= 0.3
+  neuron_unimodal: no multimodal map on any validated support; alpha_map = 0.05 /
+    number of testable supports (fixed, Bonferroni)
+  tested_maps: act channel, layers 2-3 (indices 1, 2), components whose support has
+    >= 10 occupied bins (n_b >= 30) AND passes the planted gate
+planted_gate:
+  supports: the real component supports of the analysis set
+  shapes_unimodal: Gaussian, anisotropic Gaussian, sigmoid ramp, ReLU ramp (+ affine);
+    bump centres jittered within their bin
+  shapes_two_bump: two Gaussians (s 0.06/0.1), separation >= 0.35, height ratio 0.5-1
+  sample_sd_primary: 1.0
+  sample_sd_reported:
+  - 0.3
+  - 3.0
+  n_per_shape: 100
+  rule: 'per support at sample SD 1 and alpha_map: unimodal shapes called unimodal
+    >= 0.95 AND two-bump called multimodal >= 0.95 -> support validated'
+  minimum: Q1 is 'not measured' unless >= 4 supports are validated
+q1_rule_v2:
+  unimodal_fraction: fraction of (layer, neuron) units in layers 2-3 called unimodal
+  'yes': 'every d_model <= 12, d_mlp = 256 cell (non-learning excluded): in >= 4 of
+    5 seeds, unimodal fraction >= the same-seed d_model = 64 control''s minus 0.10
+    and nonlinear belief R2 >= 0.9 x the control''s (R2 unchanged from v1)'
+  'no': 'some such cell: mean unimodal fraction > 0.20 below the control''s and >
+    0.5 of its multimodal neurons have their extra modes on dissimilar components'
+  absolute_0.8: reported, not judged
+  gate: fewer than 4 validated supports -> Q1 stays 'not measured'
+dropout_arm: mean over seeds of unimodal(dropout) - unimodal(no dropout), d_model
+  8 and 64, d_mlp 256
