@@ -22,7 +22,7 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "phase0" / "results"
+RESULTS = ROOT / "loop" / "results"
 OUT_DIR = ROOT / "docs" / "figures"
 
 # 3Blue1Brown Dark-Canvas Palette

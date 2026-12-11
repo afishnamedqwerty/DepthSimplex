@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "loom-interp"
+version = "0.1.0"
+description = "Scalable 3-tier mechanistic interpretability & dual-stream RL monitoring for LoomFormer / LoomPythia (arXiv:2611.30634)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+# Lean runtime dependencies for eval & RL rollout monitoring
+dependencies = [
+    "torch>=2.4",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "safetensors",
+    "transformers>=4.45",
+    "accelerate",
+    "tokenizers",
+    "huggingface-hub",
+]
+
+[project.optional-dependencies]
+research = [
+    "einops",
+    "pandas",
+    "pyarrow",
+    "matplotlib",
+    "tabulate>=0.10.0",
+]
+dev = [
+    "pytest",
+    "hypothesis",
+    "ruff",
+]
+
+[project.scripts]
+loom-interp = "loom_interp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loom_interp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E741", "E731"]

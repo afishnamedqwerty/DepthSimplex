@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from phase0.loop_interp import (
+from loop_interp import (
     CrossPassLTSD,
     DirectionalTriage,
     LTSDEnsemble,
@@ -15,7 +15,7 @@ from phase0.loop_interp import (
     extract_triage_scalars,
     signed_cot_reliance,
 )
-from phase0.loop_interp.cli import main as cli_main
+from loop_interp.cli import main as cli_main
 
 
 def _synthetic_record(depth: int, seed: int, shift: float = 0.0, with_coda: bool = True) -> dict:

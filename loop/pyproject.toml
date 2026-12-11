@@ -3,41 +3,50 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "phase0"
-version = "0.1.0"
-description = "Phase 0 on one GPU: belief geometry, clean operators and transport"
+name = "loop-interp"
+version = "0.2.0"
+description = "Scalable 3-tier mechanistic interpretability & RL monitoring for looped frontier MoE transformers (TML-d24 / Inkling 2 Loop)"
+readme = "README.md"
 requires-python = ">=3.12,<3.13"
+
+# Lean runtime dependencies for eval & RL rollout monitoring workers
 dependencies = [
     "torch>=2.4",
     "numpy",
     "scipy",
-    "einops",
-    "safetensors",
     "scikit-learn",
+    "safetensors",
+    "transformers>=5.24.1,<6",
+    "accelerate",
+    "tokenizers",
+    "huggingface-hub",
+]
+
+[project.optional-dependencies]
+research = [
+    "einops",
     "pandas",
     "pyarrow",
     "hydra-core",
     "omegaconf",
     "tensorboard",
     "matplotlib",
-    "pytest",
-    "hypothesis",
-    "ruff",
     "transformer-lens>=2.16,<4",
     "pyvene",
-    "transformers>=5.24.1,<6",
-    "accelerate",
-    "tokenizers",
-    "huggingface-hub",
     "peft",
     "tabulate>=0.10.0",
 ]
+dev = [
+    "pytest",
+    "hypothesis",
+    "ruff",
+]
 
 [project.scripts]
-loop-interp = "phase0.loop_interp.cli:main"
+loop-interp = "loop_interp.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/phase0"]
+packages = ["src/loop_interp", "src/phase0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

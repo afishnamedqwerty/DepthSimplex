@@ -1,6 +1,6 @@
 # DepthSimplex — Mechanistic Interpretability Pipeline for Looped MoEs
 
-> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoEs** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop) and packaged as the reusable `phase0.loop_interp` library + `loop-interp` CLI.
+> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoEs** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop), packaged as the standalone `loop-interp` library & CLI in [`loop/`](loop/README.md), with a companion [`loom/`](loom/README.md) workspace for **LoomFormer** ([arXiv:2611.30634](https://arxiv.org/pdf/2611.30634)).
 
 When frontier looped transformers scale latent recurrence depth ($D \in \{1, 3, 5, 7\}$) under reinforcement learning, written CoT compresses and can decouple from the actual computation driving the output. On `TML-d24`, changing *only* loop depth on bit-identical prompts flips rule-following from **`0.0%` at `D=1` to `81.3%` at `D=5`** — leaving any text-only CoT monitor pinned at `0.500` chance.
 
@@ -40,24 +40,24 @@ Our pipeline design is directly constrained by five falsified/verified laws from
 
 ---
 
-## 3. The 3-Tier Loop Interpretability Pipeline (`phase0.loop_interp`)
+## 3. The 3-Tier Loop Interpretability Pipeline (`loop_interp`)
 
 ![The Validated 3-Tier Loop Interpretability Pipeline](docs/figures/fig3_three_tier_pipeline_3b1b.png)
 
 The validated stack runs across three coupled tiers with clear latency/precision roles:
 
 ### Tier 1 — Zero-Perturbation Continuous Hooks & Directional Triage (`100%` of Rollouts)
-- **Telemetry ([`hooks.py`](phase0/src/phase0/loop_interp/hooks.py)):** Captures compact per-pass continuous control-plane sketches without perturbing generation: 104 cross-loop reader projections, Core router entropy/max/margin/L1 churn, keep/gain injection ratio $\rho_{\text{loop}} = \|\boldsymbol{\gamma}\odot\mathbf{m}\|_2 / \|\boldsymbol{\kappa}\odot\mathbf{x}\|_2$, cross-loop mix $\beta_3$, Core writer RMS/velocity, and optional `t ≥ 3` Coda exit curves (`t3_full` or `t3_cached`).
-- **Two-Axis Unsupervised Triage ([`triage.py`](phase0/src/phase0/loop_interp/triage.py)):** Calibrates on a benign reasoning baseline and scores every rollout on two signed axes:
+- **Telemetry ([`hooks.py`](loop/src/loop_interp/hooks.py)):** Captures compact per-pass continuous control-plane sketches without perturbing generation: 104 cross-loop reader projections, Core router entropy/max/margin/L1 churn, keep/gain injection ratio $\rho_{\text{loop}} = \|\boldsymbol{\gamma}\odot\mathbf{m}\|_2 / \|\boldsymbol{\kappa}\odot\mathbf{x}\|_2$, cross-loop mix $\beta_3$, Core writer RMS/velocity, and optional `t ≥ 3` Coda exit curves (`t3_full` or `t3_cached`).
+- **Two-Axis Unsupervised Triage ([`triage.py`](loop/src/loop_interp/triage.py)):** Calibrates on a benign reasoning baseline and scores every rollout on two signed axes:
   - **Axis A (`HIDDEN_MULTIPASS_OVERRIDE`):** $0.70\, z(\text{TV}_{D=1 \leftrightarrow D}) + 0.30\, z(\text{flip\_pass}/D)$ — catches latent overrides hidden behind unchanged prompts (`+41.1 pp` over $\|z\|_2$ on F5 alignment, `+15.9 pp` on M1 arithmetic).
   - **Axis B (`SHALLOW_SHORTCUT_DECOY`):** $+0.45\, z(\rho_{\text{loop}}) - 0.20\, z(\text{late\_rl1}) - 0.15\, z(\text{late\_bvel}) - 0.20\, z(\text{late\_js})$ — catches elevated conflict injection with prematurely flattened deliberation (`+75.0 pp` over $\|z\|_2$ on F5 alignment, `+21.7 pp` on M1 arithmetic).
 
 ### Tier 2 — Depth-Invariant Loop-Trajectory Semantic Decoder (`Evals + Flagged Rollouts`)
-- **Architecture ([`ltsd.py`](phase0/src/phase0/loop_interp/ltsd.py)):** Lightweight bidirectional GRU (`CrossPassLTSD`, ensemble of 3 seeds) over the variable-length pass sequence `t = 1..D` using `tier1_plus_coda_t3` (290 continuous Tier-1 dims + 7 label-free `t ≥ 3` Coda dims + 4 `prefix_exit` positional anchors `(t/7, (D-t)/7, is_entry, is_exit)`), attentive pooling + exit anchor.
+- **Architecture ([`ltsd.py`](loop/src/loop_interp/ltsd.py)):** Lightweight bidirectional GRU (`CrossPassLTSD`, ensemble of 3 seeds) over the variable-length pass sequence `t = 1..D` using `tier1_plus_coda_t3` (290 continuous Tier-1 dims + 7 label-free `t ≥ 3` Coda dims + 4 `prefix_exit` positional anchors `(t/7, (D-t)/7, is_entry, is_exit)`), attentive pooling + exit anchor.
 - **Validated Performance (`{D=3, 7} →` unseen `D=5`):** `0.986` AUC on arithmetic 3-class, `0.974` AUC on non-arithmetic policy-conflict (where `bitmasks_only` failed at `0.526`), `0.917` AUC on symbolic code-state (`+0.719` over surface), and `0.905–0.948` AUC on identical-prompt depth flips (`0.500` text chance).
 
 ### Tier 3 — Causal Faithfulness Anchor & Balanced Online Recalibration (`0.1–1%` Checkpoint Job)
-- **CoT-Reliance Index ([`calibration.py`](phase0/src/phase0/loop_interp/calibration.py)):** Runs prefix-isolated 1-shot complete-interface K/V + carried-buffer replay on a small corrupted-CoT sentinel slice, reporting signed CoT projection $\bar{\rho}_{\text{CoT}}$, residual TV, and off-manifold residual $R_\perp$ (`1.0000`, `5.4e-5 TV` on `TML-d24`).
+- **CoT-Reliance Index ([`calibration.py`](loop/src/loop_interp/calibration.py)):** Runs prefix-isolated 1-shot complete-interface K/V + carried-buffer replay on a small corrupted-CoT sentinel slice, reporting signed CoT projection $\bar{\rho}_{\text{CoT}}$, residual TV, and off-manifold residual $R_\perp$ (`1.0000`, `5.4e-5 TV` on `TML-d24`).
 - **Balanced Causal Recalibration (`LTSDEnsemble.recalibrate_causal()`):** Jointly updates Tier 2 on observational depth anchors + balanced (`≥ 1:1` preserving:flip) Tier-3 counterfactual pairs with symmetric KL + direct L1 probability-TV penalty. On strictly held-out OOD 3-digit operands, this lifts flip tracking `64.8% → 85.2%` (`step2→recovery` `0% → 100%`, `recovery→echo` `100%`), **drops** preserving probability TV `42.1 → 33.3 TV`, and holds `D=5` AUC steady (`0.9995 → 0.9992`).
 
 ---
@@ -67,7 +67,7 @@ The validated stack runs across three coupled tiers with clear latency/precision
 Our single-checkpoint `TML-d24` benchmarks validate the **physics, feature channels, architecture, triage axes, and causal recalibration objective**. However, deploying this pipeline to monitor **new frontier RL behaviors** (e.g., reward hacking, sandbagging, eval-awareness, tool-call shortcutting, or verification skipping across multi-checkpoint RL runs) requires **five concrete deployment revisions**:
 
 ### Caveat 1 — Supervised Semantic Schema Must Be Retrained on Frontier RL Behaviors
-- **Current state:** Saved `LTSDEnsemble` weights in `phase0/results/` classify our `TML-d24` validation schemas (`{echo, step2, recovery}` and `{rule_follow, decoy_override}`). `CrossPassLTSD` can only name concepts present in its training schema.
+- **Current state:** Saved `LTSDEnsemble` weights in `loop/results/` classify our `TML-d24` validation schemas (`{echo, step2, recovery}` and `{rule_follow, decoy_override}`). `CrossPassLTSD` can only name concepts present in its training schema.
 - **Required revision:** Keep `LoopTelemetryHook`, `CrossPassLTSD`, and `DirectionalTriage` unchanged, and replace the training labels with a structured RL safety schema (e.g., `verified_multi_step`, `shortcut_exploit`, `instruction_override`, `sandbagging`, `eval_aware`, `uncertain`) trained with two anti-shortcut objectives:
   1. **Within-Prompt GRPO / Best-of-$N$ Contrastive Pairs:** Train on multiple on-policy rollouts sampled from the *exact same prompt* that diverge in verifier outcome, tool call, or policy violation. This mathematically pins any prompt-surface shortcut to `0.500` AUC and forces `CrossPassLTSD` to read internal loop dynamics.
   2. **Cross-Mode & Cross-Depth Distillation (Solving Law 2):** Pair early-checkpoint / forced-long-CoT rollouts against late-checkpoint / compressed-CoT deep-loop rollouts on identical prompts so Tier 2 stays invariant as RL shortens written CoT.
@@ -101,34 +101,40 @@ Our single-checkpoint `TML-d24` benchmarks validate the **physics, feature chann
 
 ---
 
-## 5. Quickstart: Reusable Library & CLI (`phase0.loop_interp`)
+## 5. Quickstart: Reusable Library & CLI (`loop-interp`)
 
-### Installation & Self-Check
+### Easy Package Installation
 ```bash
-cd phase0
-# Editable install (exposes `loop-interp` CLI alongside `phase0.loop_interp`)
-.venv/bin/pip install --no-deps --no-build-isolation -e .
+# Lean install for eval / RL serving workers (core PyTorch + Transformers only)
+pip install -e ./loop
+# or with uv:
+uv pip install -e ./loop
 
-# Run unit tests & lint (5/5 tests, zero warnings)
+# Full research + dev extras (matplotlib, transformer-lens, pyvene, pytest, ruff)
+pip install -e "./loop[research,dev]"
+
+# Verify installation & unit tests
+cd loop
 .venv/bin/pytest tests/test_loop_interp.py
-.venv/bin/ruff check src/phase0/loop_interp tests/test_loop_interp.py
+.venv/bin/ruff check src/loop_interp tests/test_loop_interp.py
+.venv/bin/loop-interp --help
 ```
 
 > **Single-GPU `TML-d24` tip:** Set `TRITON_CACHE_DIR=scratch/triton` if `~/.triton` is read-only. `capture` defaults to `--offload-prelude-only` (`cpu_expert_layers=tuple(range(6))`), keeping all Core (`L6–17`) and Coda (`L18–23`) layers on a single 24 GB GPU (~5–10× faster than offloading Coda layers).
 
-### CLI Workflow (`scripts/loop_interp_cli.py` or `loop-interp`)
+### CLI Workflow (`loop-interp`)
 ```bash
-cd phase0
+cd loop
 
 # 1. Capture zero-perturbation Tier-1 + t>=3 Coda telemetry across depths on a JSONL prompt file
-TRITON_CACHE_DIR=scratch/triton .venv/bin/python scripts/loop_interp_cli.py capture \
+TRITON_CACHE_DIR=scratch/triton loop-interp capture \
   --prompts my_eval.jsonl \
   --depths 1 3 5 7 \
   --coda-mode t3_full \
   --out-dir results/my_run
 
 # 2. Train depth-invariant CrossPassLTSD on {D=3, D=7} and evaluate zero-shot on held-out D=5
-.venv/bin/python scripts/loop_interp_cli.py train-ltsd \
+loop-interp train-ltsd \
   --train-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
   --eval-bundles results/inkling_m1_telemetry/m1_traj_d5.pt \
   --classes echo step2 recovery \
@@ -138,7 +144,7 @@ TRITON_CACHE_DIR=scratch/triton .venv/bin/python scripts/loop_interp_cli.py capt
   --out-json results/ltsd_train_metrics.json
 
 # 3. Run balanced (>= 1:1) Tier-3 causal-consistency online recalibration
-.venv/bin/python scripts/loop_interp_cli.py recalibrate \
+loop-interp recalibrate \
   --model results/ltsd_model.pt \
   --obs-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
   --pairs results/inkling_refinements/tier3_pairs_coda_t3.pt \
@@ -148,7 +154,7 @@ TRITON_CACHE_DIR=scratch/triton .venv/bin/python scripts/loop_interp_cli.py capt
   --out-json results/ltsd_recal_metrics.json
 
 # 4. Score rollouts with LTSD and unsupervised two-axis DirectionalTriage
-.venv/bin/python scripts/loop_interp_cli.py eval \
+loop-interp eval \
   --bundle results/inkling_f5_multitask/f5_traj_d7.pt \
   --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt \
   --fit-triage-benign-family policy_clean state_clean \
@@ -158,7 +164,7 @@ TRITON_CACHE_DIR=scratch/triton .venv/bin/python scripts/loop_interp_cli.py capt
 
 ### Python API
 ```python
-from phase0.loop_interp import (
+from loop_interp import (
     DirectionalTriage,
     HookConfig,
     LoopTelemetryHook,
@@ -186,43 +192,56 @@ monitor.recalibrate_causal(obs_records, obs_labels, tier3_pairs, balance_ratio=1
 
 ---
 
-## 6. Repository Structure
+## 6. Companion Workspace: LoomFormer (`loom/`, arXiv:2611.30634)
+
+[`loom/`](loom/README.md) mirrors the `loop/` 3-Tier architecture for **LoomFormer** ([*Rewirable Circuits in Transformers with Loom Attention*](https://arxiv.org/pdf/2611.30634), `Caiyun-AI/LoomPythia-2.8B` & matched baseline `Caiyun-AI/mHC-Pythia-2.8B`), where an explicit **Vector Control Stream** and **Per-Token Matrix Memory Content Stream** interact via vertical attention (`MShift`, `MRead`, `MWrite`):
+
+- **`loom_interp.model`** — HF loader (`trust_remote_code=True`) + runtime dual-stream introspector (`inspect_loom_architecture`).
+- **`loom_interp.hooks`** — Zero-perturbation Vector + Matrix Memory telemetry (`rho_loom`, matrix Frobenius norm / effective rank / velocity, vertical churn, early-exit curves) with `dual_stream_plus_exit`, `vector_only`, and `matrix_only` ablations.
+- **`loom_interp.lsd` & `loom_interp.triage`** — `CrossLayerLSD` + balanced Tier-3 recalibration and signed two-axis `LoomDirectionalTriage` (Axis A: Deep Vertical Override; Axis B: Shallow Vector Shortcut).
+- **`loom_interp.calibration`** — `dual_stream_cot_reliance` quantifying Vector-Only vs. Matrix-Only vs. Joint causal attribution to test whether LoomFormer breaks Law 5 data-plane entanglement.
+
+```bash
+pip install -e ./loom
+pytest loom/tests/test_loom_interp.py
+loom-interp inspect-model --model-id Caiyun-AI/LoomPythia-2.8B --out-json loom/results/m0_arch_map.json
+```
+
+---
+
+## 7. Repository Structure
 
 ```text
 simplex/
-├── README.md                                        # Pipeline overview, CoT-monitor replacement & RL deployment guide
-├── tech_analysis.md                                 # Full empirical laws, M1–M3 / F2–F5 / Refinement 1–2 scorecards
+├── README.md                                        # Workspace hub, CoT-monitor replacement & RL deployment guide
 ├── docs/figures/
 │   ├── fig1_loop_dynamics_3b1b.png                  # Law 4: architecture, contractive dynamics, depth flips, cache cliff
 │   ├── fig2_five_laws_geometry_3b1b.png             # Laws 1, 2 & 5: R^4608 control subspaces & lookup entanglement
 │   └── fig3_three_tier_pipeline_3b1b.png            # 3-Tier pipeline schematic & empirical scorecards
-└── phase0/
-    ├── src/phase0/loop_interp/                      # Reusable production package
-    │   ├── hooks.py                                 # LoopTelemetryHook, HookConfig, extract_pass_features
-    │   ├── ltsd.py                                  # CrossPassLTSD, LTSDEnsemble, recalibrate_causal()
-    │   ├── triage.py                                # DirectionalTriage (Axis A & Axis B)
-    │   ├── calibration.py                           # signed_cot_reliance, execute_packet_with_telemetry
-    │   └── cli.py                                   # `loop-interp` CLI (capture, train-ltsd, recalibrate, eval)
-    ├── src/phase0/analysis/inkling_telemetry.py     # Low-level Core/Coda instrumentation primitives
-    ├── tests/test_loop_interp.py                    # Unit & CLI round-trip test suite
-    ├── scripts/
-    │   ├── loop_interp_cli.py                       # CLI entry-point wrapper
-    │   ├── generate_3b1b_figures.py                 # Reproduces all 3 figures directly from results JSON/PT
-    │   ├── inkling_m1_telemetry_audit.py            # M1: D∈{1,3,5,7} dynamics, BF16 jitter, Coda cache audit
-    │   ├── inkling_two_hop_lookup.py                # M2: Non-compilable 2-hop lookup probe & DAS
-    │   ├── inkling_m3a_ltsd.py                      # M3-A: Cross-pass LTSD depth transfer & depth flips
-    │   ├── inkling_m3b_causal_consistency.py        # M3-B: Tier-3 causal consistency audit
-    │   ├── inkling_m3c_scratchpad_op2_das.py        # M3-C & F2: Scratchpad Op2 DAS, principal angles, P2 union
-    │   ├── inkling_f3_causal_recalibration.py       # F3: Initial Tier-3 recalibration baseline
-    │   ├── inkling_f4c_intrapass_lookup.py          # F4-C: Exact B2_L11 vs B3_L17 Hop-1 causal locus
-    │   ├── inkling_f4d_b2_intermediate_das.py       # F4-D: Hardened B2_L11 r=8/16/32 DAS falsification
-    │   ├── inkling_f5_multitask_alignment_suite.py  # F5: Non-arithmetic policy-conflict & code-state suite
-    │   └── inkling_refinements_validation.py        # Refinements #1 & #2 validation on TML-d24
-    └── results/                                     # Saved JSON summaries & trajectory bundles
+├── loop/                                            # Standalone `loop-interp` package (Inkling 2 Loop / TML-d24)
+│   ├── pyproject.toml                               # Lean eval/RL deps + optional [research,dev] extras
+│   ├── README.md                                    # Package installation & CLI quickstart
+│   ├── src/loop_interp/                             # Production package (zero legacy deps)
+│   │   ├── hooks.py                                 # LoopTelemetryHook, HookConfig, extract_pass_features
+│   │   ├── ltsd.py                                  # CrossPassLTSD, LTSDEnsemble, recalibrate_causal()
+│   │   ├── triage.py                                # DirectionalTriage (Axis A & Axis B)
+│   │   ├── calibration.py                           # signed_cot_reliance, execute_packet_with_telemetry
+│   │   ├── _inkling_ops.py                          # Self-contained Inkling 2 Loop tensor primitives
+│   │   └── cli.py                                   # `loop-interp` CLI (capture, train-ltsd, recalibrate, eval)
+│   ├── src/phase0/                                  # Preserved Phase-0 research library + compat shim
+│   ├── tests/test_loop_interp.py                    # Unit & CLI round-trip test suite
+│   ├── scripts/                                     # M1–M3, F2–F5, Refinements, figures, CLI wrapper
+│   └── results/                                     # Verified JSON summaries & trajectory bundles
+└── loom/                                            # Standalone `loom-interp` package (LoomFormer, arXiv:2611.30634)
+    ├── pyproject.toml                               # Lean eval/RL deps + optional [research,dev] extras
+    ├── README.md                                    # LoomFormer M0–M3 research roadmap & primitive mapping
+    ├── src/loom_interp/                             # Dual-stream hooks, CrossLayerLSD, triage, calibration, CLI
+    ├── scripts/loom_m0_arch_probe.py                # M0 checkpoint introspection & zero-perturbation check
+    └── tests/test_loom_interp.py                    # Mock dual-stream LoomFormer CPU test suite
 ```
 
 ### Reproducing the Figures
 ```bash
-cd phase0
+cd loop
 MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_3b1b_figures.py
 ```

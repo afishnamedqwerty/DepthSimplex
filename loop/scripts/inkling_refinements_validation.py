@@ -33,7 +33,7 @@ from inkling_macro_shadow import tv
 from inkling_relay_followup_controls import apply
 from phase0.analysis.inkling import budget
 from phase0.analysis.inkling_control_plane import reader_inventory
-from phase0.loop_interp import (
+from loop_interp import (
     DirectionalTriage,
     LTSDEnsemble,
     execute_packet_with_telemetry,

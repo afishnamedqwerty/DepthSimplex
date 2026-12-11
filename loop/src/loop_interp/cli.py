@@ -64,9 +64,9 @@ def _filter_labeled(
 
 
 def _cmd_capture(args: argparse.Namespace) -> None:
-    from transformers import AutoTokenizer
+    from transformers import AutoTokenizer, Inkling2LoopForConditionalGeneration
 
-    from phase0.analysis.inkling import MODEL, load_checkpoint
+    from ._inkling_ops import MODEL
 
     prompts_path = Path(args.prompts)
     rows = [json.loads(line) for line in prompts_path.read_text().splitlines() if line.strip()]
@@ -76,14 +76,24 @@ def _cmd_capture(args: argparse.Namespace) -> None:
     cpu_layers = tuple(range(6)) if args.offload_prelude_only else ()
     manifest_path = Path(args.manifest) if args.manifest else None
     if manifest_path and manifest_path.exists():
+        from phase0.analysis.inkling import load_checkpoint
+
         manifest = json.loads(manifest_path.read_text())
         tok = AutoTokenizer.from_pretrained(manifest["packed_snapshot"])
         model = load_checkpoint(
             manifest["commit"], manifest["packed_snapshot"], cpu_expert_layers=cpu_layers
         )
     else:
-        tok = AutoTokenizer.from_pretrained(MODEL)
-        model = load_checkpoint(None, None, cpu_expert_layers=cpu_layers)
+        model_id = args.model_id or MODEL
+        dtype = torch.bfloat16 if args.dtype == "bfloat16" else torch.float32
+        tok = AutoTokenizer.from_pretrained(model_id)
+        model = (
+            Inkling2LoopForConditionalGeneration.from_pretrained(
+                model_id, dtype=dtype, device_map="auto"
+            )
+            .eval()
+            .requires_grad_(False)
+        )
     hook = LoopTelemetryHook(model, HookConfig(coda_mode=args.coda_mode))
 
     out_dir = Path(args.out_dir)
@@ -384,6 +394,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cap.add_argument("--depths", type=int, nargs="+", default=[1, 3, 5, 7])
     p_cap.add_argument("--out-dir", required=True)
     p_cap.add_argument("--coda-mode", choices=["none", "t3_cached", "t3_full", "full"], default="t3_full")
+    p_cap.add_argument("--model-id", default=None, help="Optional HF model ID (default: TML-d24)")
     p_cap.add_argument("--manifest", default="runs/inkling_chat_pilot/manifest.json")
     p_cap.add_argument("--dtype", choices=["bfloat16", "float32"], default="bfloat16")
     p_cap.add_argument("--batch-size", type=int, default=8)

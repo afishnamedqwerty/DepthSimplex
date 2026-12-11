@@ -5,13 +5,13 @@ from contextlib import ExitStack
 import torch
 import torch.nn.functional as F
 
-from phase0.analysis.inkling import budget
-from phase0.analysis.inkling_control_plane import reader_inventory
-from phase0.analysis.inkling_telemetry import (
+from ._inkling_ops import (
     _coda_forward_from_states,
     bitmask_jaccard_churn,
     branch_cache,
+    budget,
     continuous_router_l1,
+    reader_inventory,
     summarize_coda_curve,
     tv_points,
 )

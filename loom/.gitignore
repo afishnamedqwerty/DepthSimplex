@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+scratch/
+data/
+runs/
+logs/
+*.egg-info/
+
+# Keep compact JSON summaries tracked; ignore large .pt/.safetensors artifacts
+results/*
+!results/**/summary.json
+!results/**/*_summary.json
