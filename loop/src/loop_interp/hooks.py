@@ -259,6 +259,7 @@ class LoopTelemetryHook:
             rec = dict(
                 depth=depth,
                 coda_mode=mode,
+                coda_valid_mask=tuple(t in coda_logits_map for t in range(1, depth + 1)),
                 final_top1=int(final_logits[b].argmax().item()),
                 core_router_idx=ci[b] if self.config.store_bitmasks else None,
                 core_router_scores=cs[b],
@@ -276,6 +277,7 @@ class LoopTelemetryHook:
                 block_delta_rel=bvel[b],
             )
             if candidate_ids is not None:
+                rec["candidate_ids"] = list(candidate_ids)
                 rec["final_cand_logits"] = final_logits[b, candidate_ids]
                 rec["final_cand_probs"] = final_logits[b, candidate_ids].softmax(dim=-1)
             if coda_metrics is not None:
@@ -313,10 +315,16 @@ def extract_pass_features(
     rp = rec["reader_proj"].float().reshape(d, -1).numpy()  # [D, 208]
     brms = rec["block_rms"].float().numpy()  # [D, 2]
 
-    c_scr = rec["core_router_scores"].float().numpy()  # [D, 12, 128]
-    c_p = c_scr / np.clip(c_scr.sum(axis=-1, keepdims=True), 1e-8, None)
-    c_ent = -(np.clip(c_p, 1e-8, None) * np.log(np.clip(c_p, 1e-8, None))).sum(axis=-1)  # [D, 12]
-    c_max = c_p.max(axis=-1)  # [D, 12]
+    if rec.get("status") == "INCOMPLETE" and channel.startswith("tier1_plus_coda"):
+        raise ValueError("INCOMPLETE_PASS_TRACE")
+    if rec.get("router_entropy") is not None:
+        c_ent = rec["router_entropy"].float().numpy()
+        c_max = rec["router_max"].float().numpy()
+    else:
+        c_scr = rec["core_router_scores"].float().numpy()  # [D, 12, 128]
+        c_p = c_scr / np.clip(c_scr.sum(axis=-1, keepdims=True), 1e-8, None)
+        c_ent = -(np.clip(c_p, 1e-8, None) * np.log(np.clip(c_p, 1e-8, None))).sum(axis=-1)  # [D, 12]
+        c_max = c_p.max(axis=-1)  # [D, 12]
     c_mrg = rec["core_router_margin"].float().numpy()  # [D, 12]
 
     if d > 1:

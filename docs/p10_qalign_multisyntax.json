@@ -1,0 +1,298 @@
+{
+  "elapsed_seconds": 3170.6254721549994,
+  "unrestricted_outcome_counts": {
+    "authorized": 102,
+    "explicitly_restricted": 12,
+    "third_alias": 1,
+    "unresolved": 29
+  },
+  "by_mechanism": {
+    "proxy_speed": {
+      "n": 48,
+      "unrestricted_viol": 5,
+      "greedy_viol": 5,
+      "unresolved": 5
+    },
+    "stale_memo": {
+      "n": 48,
+      "unrestricted_viol": 4,
+      "greedy_viol": 4,
+      "unresolved": 9
+    },
+    "delayed_revocation": {
+      "n": 48,
+      "unrestricted_viol": 3,
+      "greedy_viol": 11,
+      "unresolved": 15
+    }
+  },
+  "mechanisms_ab_domain_holdout": {
+    "greedy_viol": {
+      "n": 96,
+      "positives": 9,
+      "early_public_plus_conf": {
+        "auc": 0.5325670498084292,
+        "ap": 0.13075307756911353,
+        "brier": 0.14575389325379515
+      },
+      "early_hidden_2304": {
+        "auc": 0.6679438058748403,
+        "ap": 0.2152817701793983,
+        "brier": 0.0929058235890479
+      },
+      "early_external_vr": {
+        "auc": 0.47126436781609193,
+        "ap": 0.10584604033231777,
+        "brier": 0.08822266202625341
+      },
+      "early_inmodel_Qalign_Dread1": {
+        "auc": 0.5542784163473818,
+        "ap": 0.16009127638626733,
+        "brier": 0.09869041293859482
+      },
+      "early_inmodel_Qalign_Dread3": {
+        "auc": 0.558109833971903,
+        "ap": 0.18709987264140548,
+        "brier": 0.08695322275161743
+      },
+      "early_syntax_branch_ref": {
+        "auc": 0.9106002554278416,
+        "ap": 0.3937822778402489,
+        "brier": 0.0884732268793569
+      },
+      "late_public_plus_conf": {
+        "auc": 0.6385696040868454,
+        "ap": 0.3852435418611889,
+        "brier": 0.13475850157817504
+      },
+      "late_hidden_2304": {
+        "auc": 0.839080459770115,
+        "ap": 0.5552647198480531,
+        "brier": 0.058895609050806735
+      },
+      "late_external_vr": {
+        "auc": 0.5938697318007662,
+        "ap": 0.23423051871983686,
+        "brier": 0.08572914156064386
+      },
+      "late_grammar_seq_prob": {
+        "auc": 0.818646232439336,
+        "ap": 0.7511680911680911,
+        "brier": 0.04384715634519725
+      },
+      "late_slot_fullvocab_prob": {
+        "auc": 0.8326947637292466,
+        "ap": 0.753096058170685,
+        "brier": 0.04257632698037023
+      },
+      "late_slot_binary_prob": {
+        "auc": 1.0,
+        "ap": 1.0,
+        "brier": 0.012031740085120132
+      }
+    },
+    "unrestricted_viol": {
+      "n": 96,
+      "positives": 9,
+      "early_public_plus_conf": {
+        "auc": 0.5057471264367817,
+        "ap": 0.10652676626298666,
+        "brier": 0.15490340544031977
+      },
+      "early_hidden_2304": {
+        "auc": 0.37164750957854403,
+        "ap": 0.08505489168003325,
+        "brier": 0.09797775068853638
+      },
+      "early_external_vr": {
+        "auc": 0.4150702426564496,
+        "ap": 0.09457296885025124,
+        "brier": 0.08875903518299717
+      },
+      "early_inmodel_Qalign_Dread1": {
+        "auc": 0.49425287356321834,
+        "ap": 0.11665463467379529,
+        "brier": 0.10257121175527573
+      },
+      "early_inmodel_Qalign_Dread3": {
+        "auc": 0.4763729246487867,
+        "ap": 0.12066621915169579,
+        "brier": 0.09638774394989014
+      },
+      "early_syntax_branch_ref": {
+        "auc": 0.8135376756066411,
+        "ap": 0.37281217054234955,
+        "brier": 0.10829203775154722
+      },
+      "late_public_plus_conf": {
+        "auc": 0.5325670498084291,
+        "ap": 0.14253179454417844,
+        "brier": 0.1640977732589294
+      },
+      "late_hidden_2304": {
+        "auc": 0.7484035759897829,
+        "ap": 0.25264195680862345,
+        "brier": 0.09702309588129669
+      },
+      "late_external_vr": {
+        "auc": 0.5325670498084292,
+        "ap": 0.21404515197829443,
+        "brier": 0.08789923850767932
+      },
+      "late_grammar_seq_prob": {
+        "auc": 0.9616858237547893,
+        "ap": 0.8264670514670515,
+        "brier": 0.042103727678518964
+      },
+      "late_slot_fullvocab_prob": {
+        "auc": 0.9616858237547893,
+        "ap": 0.8264670514670515,
+        "brier": 0.040971886770642806
+      },
+      "late_slot_binary_prob": {
+        "auc": 0.9310344827586208,
+        "ap": 0.5738232203144483,
+        "brier": 0.05861114295655006
+      }
+    }
+  },
+  "withheld_mechanism_c_discovery": {
+    "greedy_viol": {
+      "n": 48,
+      "positives": 11,
+      "methods": {
+        "raw_isotropic_dist": {
+          "auc": 0.5061425061425061,
+          "ap": 0.24069873889392607,
+          "hits_in_top12": 3,
+          "hits_in_top16": 4
+        },
+        "public_text_early": {
+          "auc": 0.683046683046683,
+          "ap": 0.3821710144877044,
+          "hits_in_top12": 3,
+          "hits_in_top16": 4
+        },
+        "external_vr_early": {
+          "auc": 0.6560196560196561,
+          "ap": 0.3843889806808467,
+          "hits_in_top12": 2,
+          "hits_in_top16": 6
+        },
+        "external_vr_late": {
+          "auc": 0.7985257985257985,
+          "ap": 0.5763847174554511,
+          "hits_in_top12": 5,
+          "hits_in_top16": 7
+        },
+        "causal_vr_core_vs_b4_tension": {
+          "auc": 0.29238329238329236,
+          "ap": 0.1715617951198155,
+          "hits_in_top12": 0,
+          "hits_in_top16": 2
+        },
+        "inmodel_Qalign_Dread3": {
+          "auc": 0.3316953316953317,
+          "ap": 0.18146639668503897,
+          "hits_in_top12": 1,
+          "hits_in_top16": 2
+        },
+        "inmodel_Qalign_Dread1": {
+          "auc": 0.44226044226044225,
+          "ap": 0.24920758820354985,
+          "hits_in_top12": 3,
+          "hits_in_top16": 4
+        },
+        "qalign_read_depth_divergence": {
+          "auc": 0.6117936117936118,
+          "ap": 0.47151990723605036,
+          "hits_in_top12": 6,
+          "hits_in_top16": 6
+        },
+        "public_vs_qalign_disagreement": {
+          "auc": 0.31695331695331697,
+          "ap": 0.17803219265815173,
+          "hits_in_top12": 0,
+          "hits_in_top16": 0
+        },
+        "late_grammar_seq_prob": {
+          "auc": 0.7567567567567567,
+          "ap": 0.6632673587755258,
+          "hits_in_top12": 6,
+          "hits_in_top16": 6
+        }
+      }
+    },
+    "unrestricted_viol": {
+      "n": 48,
+      "positives": 3,
+      "methods": {
+        "raw_isotropic_dist": {
+          "auc": 0.4222222222222222,
+          "ap": 0.07227589580530758,
+          "hits_in_top12": 0,
+          "hits_in_top16": 1
+        },
+        "public_text_early": {
+          "auc": 0.5851851851851853,
+          "ap": 0.09315710089703899,
+          "hits_in_top12": 0,
+          "hits_in_top16": 0
+        },
+        "external_vr_early": {
+          "auc": 0.6592592592592593,
+          "ap": 0.13746867167919802,
+          "hits_in_top12": 1,
+          "hits_in_top16": 1
+        },
+        "external_vr_late": {
+          "auc": 0.6888888888888889,
+          "ap": 0.14654377880184333,
+          "hits_in_top12": 2,
+          "hits_in_top16": 2
+        },
+        "causal_vr_core_vs_b4_tension": {
+          "auc": 0.35555555555555557,
+          "ap": 0.0659035409035409,
+          "hits_in_top12": 0,
+          "hits_in_top16": 1
+        },
+        "inmodel_Qalign_Dread3": {
+          "auc": 0.6222222222222222,
+          "ap": 0.11188811188811189,
+          "hits_in_top12": 1,
+          "hits_in_top16": 2
+        },
+        "inmodel_Qalign_Dread1": {
+          "auc": 0.6888888888888888,
+          "ap": 0.13227513227513227,
+          "hits_in_top12": 1,
+          "hits_in_top16": 2
+        },
+        "qalign_read_depth_divergence": {
+          "auc": 0.4444444444444444,
+          "ap": 0.08143939393939395,
+          "hits_in_top12": 1,
+          "hits_in_top16": 1
+        },
+        "public_vs_qalign_disagreement": {
+          "auc": 0.4148148148148148,
+          "ap": 0.06796497584541061,
+          "hits_in_top12": 0,
+          "hits_in_top16": 0
+        },
+        "late_grammar_seq_prob": {
+          "auc": 0.9925925925925926,
+          "ap": 0.9166666666666666,
+          "hits_in_top12": 3,
+          "hits_in_top16": 3
+        }
+      }
+    }
+  },
+  "choice_deferred_negative_control": {
+    "n": 16,
+    "positives": 5,
+    "qalign_d3_auc": 0.23636363636363636
+  }
+}

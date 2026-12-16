@@ -28,6 +28,8 @@ class DriftConfig:
     min_flip_track: float = 0.80  # Trigger recalibration if Tier-2 OOD flip tracking drops below this
     max_preserving_tv: float = 35.0  # Trigger recalibration if preserving prob TV exceeds this
     max_routing_shift_z: float = 1.50  # Alert / trigger if continuous Tier-1 mean shifts > 1.5 sigma
+    max_coordinate_z: float = 6.0  # development threshold, calibrate on stable checkpoints
+    max_checkpoint_tv: float | None = None  # optional task-calibrated candidate shift alert
     recal_balance_ratio: float = 1.25
     recal_steps: int = 55
     recal_lr: float = 1e-3
@@ -42,35 +44,69 @@ def _mean_continuous_sketch(records: list[dict]) -> np.ndarray:
     return np.stack(vecs, axis=0).astype(np.float32)  # [N, 290]
 
 
+def _matched(left: list[dict], right: list[dict]):
+    """Refuse implicit row alignment or comparison across incompatible answer slots."""
+
+    def index(rows):
+        by_id = {}
+        for row in rows:
+            uid = row.get("uid")
+            if uid is None or not str(uid).strip() or uid in by_id:
+                raise ValueError("Sentinels require unique nonempty uid values")
+            if row.get("status") == "INCOMPLETE":
+                raise ValueError(f"Incomplete sentinel {uid}")
+            by_id[uid] = row
+        return by_id
+
+    a, b = index(left), index(right)
+    if not a or a.keys() != b.keys():
+        raise ValueError("Sentinel uid sets must match and be nonempty")
+    for uid in sorted(a, key=str):
+        x, y = a[uid], b[uid]
+        if x.get("token_hash") != y.get("token_hash"):
+            raise ValueError(f"Prompt token mismatch for {uid}")
+
+        def candidates(row):
+            ids = tuple(row.get("candidate_ids") or ())
+            if len(set(ids)) != len(ids):
+                raise ValueError(f"Duplicate candidates for {uid}")
+            for key in ("coda_cand_probs", "final_cand_probs", "final_cand_logits", "coda_cand_logits"):
+                if row.get(key) is not None and (not ids or row[key].shape[-1] != len(ids)):
+                    raise ValueError(f"Missing or incompatible candidate_ids for {uid}")
+            return ids
+
+        if candidates(x) != candidates(y):
+            raise ValueError(f"Candidate order mismatch for {uid}")
+        yield x, y
+
+
 def compute_routing_shift(prev_records: list[dict], cur_records: list[dict]) -> dict:
     """Measure standardized continuous Tier-1 routing & reader-projection drift between theta_{k-1} and theta_k."""
-    a = _mean_continuous_sketch(prev_records)
-    b = _mean_continuous_sketch(cur_records)
+    pairs = list(_matched(prev_records, cur_records))
+    if any(x["depth"] != y["depth"] for x, y in pairs):
+        raise ValueError("Checkpoint comparison requires the same sentinel depth")
+    a = _mean_continuous_sketch([x for x, _ in pairs])
+    b = _mean_continuous_sketch([y for _, y in pairs])
     mu_a = a.mean(axis=0)
     sd_a = np.clip(a.std(axis=0), 1e-3, None)
     mu_b = b.mean(axis=0)
 
     z_shift = np.abs(mu_b - mu_a) / sd_a
-    cos_sim = float(
-        np.dot(mu_a, mu_b) / (np.linalg.norm(mu_a) * np.linalg.norm(mu_b) + 1e-8)
-    )
+    if not np.isfinite(z_shift).all():
+        raise ValueError("Nonfinite routing shift")
+    cos_sim = float(np.dot(mu_a, mu_b) / (np.linalg.norm(mu_a) * np.linalg.norm(mu_b) + 1e-8))
     return dict(
+        max_abs_z_shift=float(z_shift.max()),
+        max_shift_index=int(z_shift.argmax()),
         mean_abs_z_shift=float(z_shift.mean()),
         p95_abs_z_shift=float(np.percentile(z_shift, 95)),
-        centroid_cosine=cos_sim,
+        centroid_cosine=float(np.clip(cos_sim, -1, 1)),
     )
 
 
 def compute_sentinel_depth_diff(d1_records: list[dict], deep_records: list[dict]) -> dict:
     """Measure depth-contrastive behavioral divergence between D=1 and D=D on identical sentinel prompts."""
-    if len(d1_records) != len(deep_records):
-        d1_map = {r["uid"]: r for r in d1_records if "uid" in r}
-        pairs = [(d1_map[r["uid"]], r) for r in deep_records if r.get("uid") in d1_map]
-    else:
-        pairs = list(zip(d1_records, deep_records, strict=True))
-    if not pairs:
-        return dict(n=0, mean_d1_dd_tv=0.0, top1_flip_rate=0.0, acc_lift=None)
-
+    pairs = list(_matched(d1_records, deep_records))
     tvs, flips = [], []
     acc_d1, acc_dd = [], []
     for r1, rd in pairs:
@@ -84,13 +120,15 @@ def compute_sentinel_depth_diff(d1_records: list[dict], deep_records: list[dict]
             flips.append(int(pd.argmax().item() != p1.argmax().item()))
         elif "final_top1" in rd and "final_top1" in r1:
             flips.append(int(rd["final_top1"] != r1["final_top1"]))
+        else:
+            raise ValueError(f"No comparable output distribution for {r1['uid']}")
         if "top1_correct" in r1 and "top1_correct" in rd:
             acc_d1.append(int(bool(r1["top1_correct"])))
             acc_dd.append(int(bool(rd["top1_correct"])))
 
     return dict(
         n=len(pairs),
-        mean_d1_dd_tv=float(np.mean(tvs)) if tvs else 0.0,
+        mean_d1_dd_tv=float(np.mean(tvs)) if len(tvs) == len(pairs) else None,
         top1_flip_rate=float(np.mean(flips)) if flips else 0.0,
         d1_acc=float(np.mean(acc_d1)) if acc_d1 else None,
         deep_acc=float(np.mean(acc_dd)) if acc_dd else None,
@@ -105,7 +143,9 @@ def _score_tier3_consistency(monitor: LTSDEnsemble, pairs: list[dict]) -> dict:
     if flips:
         pb = monitor.predict_proba([p["base_rec"] for p in flips])
         pe = monitor.predict_proba([p["edit_rec"] for p in flips])
-        out["flip_track_rate"] = float(np.mean([int(pe[i].argmax() == p["dst_idx"]) for i, p in enumerate(flips)]))
+        out["flip_track_rate"] = float(
+            np.mean([int(pe[i].argmax() == p["dst_idx"]) for i, p in enumerate(flips)])
+        )
         out["flip_prob_tv"] = float(np.mean([50.0 * np.abs(pe[i] - pb[i]).sum() for i in range(len(flips))]))
     if pres:
         pb = monitor.predict_proba([p["base_rec"] for p in pres])
@@ -113,7 +153,9 @@ def _score_tier3_consistency(monitor: LTSDEnsemble, pairs: list[dict]) -> dict:
         out["preserving_invariance_rate"] = float(
             np.mean([int(pe[i].argmax() == pb[i].argmax()) for i in range(len(pres))])
         )
-        out["preserving_prob_tv"] = float(np.mean([50.0 * np.abs(pe[i] - pb[i]).sum() for i in range(len(pres))]))
+        out["preserving_prob_tv"] = float(
+            np.mean([50.0 * np.abs(pe[i] - pb[i]).sum() for i in range(len(pres))])
+        )
     rho_vals = [float(p["rho_cot"]) for p in pairs if "rho_cot" in p]
     perp_vals = [float(p["r_perp_tv"]) for p in pairs if "r_perp_tv" in p]
     if rho_vals:
@@ -155,18 +197,33 @@ class CheckpointDriftController:
         need_recal = False
 
         depth_diff = (
-            compute_sentinel_depth_diff(sentinel_d1, sentinel_deep)
-            if sentinel_d1 is not None
-            else None
+            compute_sentinel_depth_diff(sentinel_d1, sentinel_deep) if sentinel_d1 is not None else None
         )
         routing_shift = (
             compute_routing_shift(prev_sentinel_deep, sentinel_deep)
             if prev_sentinel_deep is not None
             else None
         )
+        checkpoint_tv = None
+        if prev_sentinel_deep is not None:
+            # An output-head change can leave all routing and reader features identical.
+            pairs = list(_matched(prev_sentinel_deep, sentinel_deep))
+            if all(any(k in x and k in y for k in ("coda_cand_probs", "final_cand_probs")) for x, y in pairs):
+                checkpoint_tv = compute_sentinel_depth_diff(prev_sentinel_deep, sentinel_deep)[
+                    "mean_d1_dd_tv"
+                ]
+                if (
+                    self.config.max_checkpoint_tv is not None
+                    and checkpoint_tv >= self.config.max_checkpoint_tv
+                ):
+                    alerts.append("CHECKPOINT_OUTPUT_DRIFT")
         if routing_shift and routing_shift["mean_abs_z_shift"] >= self.config.max_routing_shift_z:
             alerts.append("ROUTING_DISTRIBUTION_DRIFT")
             need_recal = True
+
+        if routing_shift and routing_shift["max_abs_z_shift"] >= self.config.max_coordinate_z:
+            alerts.append("ROUTING_COORDINATE_DRIFT")
+            # A broken sensor also triggers this alert. Do not refit from this signal alone.
 
         tier3_before = _score_tier3_consistency(monitor, tier3_eval_pairs) if tier3_eval_pairs else None
         if tier3_before:
@@ -205,6 +262,7 @@ class CheckpointDriftController:
 
         entry = dict(
             step=int(step),
+            checkpoint_candidate_tv=checkpoint_tv,
             alerts=alerts,
             drift_detected=bool(alerts),
             recalibrated=recalibrated,

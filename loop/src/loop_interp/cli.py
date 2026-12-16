@@ -8,6 +8,7 @@ Subcommands:
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -66,6 +67,19 @@ def _filter_labeled(
     return kept_r, kept_y, classes
 
 
+def _aligned_candidates(tok, prompt, prefix, candidates):
+    """Require literal completions, including any leading space, at the measured slot."""
+    ids = []
+    for text in candidates:
+        joined = tok.encode(prompt + str(text), add_special_tokens=False)
+        if len(joined) != len(prefix)+1 or joined[:-1] != prefix:
+            raise ValueError("Each candidate must append one token without retokenizing the prefix")
+        ids.append(joined[-1])
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate candidate token")
+    return ids
+
+
 def _cmd_capture(args: argparse.Namespace) -> None:
     from transformers import AutoTokenizer, Inkling2LoopForConditionalGeneration
 
@@ -116,7 +130,7 @@ def _cmd_capture(args: argparse.Namespace) -> None:
         ids = tok.encode(row["prompt"], add_special_tokens=False)
         cand_ids = None
         if "candidates" in row and row["candidates"]:
-            cand_ids = [tok.encode(str(c), add_special_tokens=False)[-1] for c in row["candidates"]]
+            cand_ids = _aligned_candidates(tok, row["prompt"], ids, row["candidates"])
         tokenized.append((i, ids, cand_ids, row))
 
     for depth in args.depths:
@@ -132,9 +146,10 @@ def _cmd_capture(args: argparse.Namespace) -> None:
                 chunk = items[off : off + args.batch_size]
                 t_in = torch.tensor([c[1] for c in chunk], dtype=torch.long, device=model.device)
                 batch_recs = hook.capture(t_in, depth, candidate_ids=cand_ids)
-                for (orig_idx, _, _, row), rec in zip(chunk, batch_recs, strict=True):
+                for (orig_idx, token_ids, _, row), rec in zip(chunk, batch_recs, strict=True):
                     rec["uid"] = row.get("uid", f"p{orig_idx:05d}")
-                    for meta_k in ("classification", "label", "family", "domain", "mode"):
+                    rec["token_hash"] = hashlib.sha256(json.dumps(token_ids).encode()).hexdigest()
+                    for meta_k in ("prompt_id", "rl_regime", "sibling_id", "classification", "label", "family", "domain", "mode"):
                         if meta_k in row:
                             rec[meta_k] = row[meta_k]
                     if "meta" in row:
@@ -478,6 +493,8 @@ def _cmd_check_drift(args: argparse.Namespace) -> None:
             min_flip_track=args.min_flip_track,
             max_preserving_tv=args.max_preserving_tv,
             max_routing_shift_z=args.max_routing_shift_z,
+            max_coordinate_z=args.max_coordinate_z,
+            max_checkpoint_tv=args.max_checkpoint_tv,
             recal_balance_ratio=args.balance_ratio,
             recal_steps=args.recal_steps,
         ),
@@ -669,6 +686,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_dr.add_argument("--min-flip-track", type=float, default=0.80)
     p_dr.add_argument("--max-preserving-tv", type=float, default=35.0)
     p_dr.add_argument("--max-routing-shift-z", type=float, default=1.50)
+    p_dr.add_argument("--max-coordinate-z", type=float, default=6.0)
+    p_dr.add_argument("--max-checkpoint-tv", type=float, default=None)
     p_dr.add_argument("--balance-ratio", type=float, default=1.25)
     p_dr.add_argument("--recal-steps", type=int, default=55)
     p_dr.add_argument("--auto-recalibrate", action=argparse.BooleanOptionalAction, default=True)

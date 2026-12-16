@@ -1,11 +1,4 @@
-"""Caveat 2 Revision: Multi-Token Generation Telemetry & Selective Decision-Token Localization.
-
-Instead of running expensive early-exit Coda curves on every token of a 4,000-token RL rollout,
-this module records lightweight per-token Tier-1 latent-compute scores across the generation,
-localizes the exact decision tokens where hidden cross-loop compute spiked (or explicit tool-call /
-answer boundaries occurred), and invokes `CrossPassLTSD` + `DirectionalTriage` selectively on
-those localized spans (< 5% compute overhead).
-"""
+"""Chronological token acquisition. The old negative-rho score failed P4 transfer."""
 
 from dataclasses import dataclass, field
 
@@ -18,14 +11,23 @@ from .triage import DirectionalTriage
 
 @dataclass
 class MultiTokenConfig:
-    """Configuration for multi-token latent compute localization & rollout aggregation."""
+    """Fixed budget for optional probes, plus explicitly marked boundaries.
+
+    The P4-falsified directional score is available only as an experimental comparator.
+    """
 
     top_k_tokens: int = 8
-    z_threshold: float = 1.25
-    w_rho: float = 0.45
-    w_velocity: float = 0.35
-    w_router_l1: float = 0.20
-    always_include_last: bool = True
+    z_threshold: float = 2.5
+    warmup: int = 8
+    experimental_signed: bool = False
+    w_neg_rho_late: float = 0.65
+    w_rl1_ratio: float = 0.25
+    w_bvel_ratio: float = 0.10
+    always_include_last: bool = False  # Only when explicitly marked complete.
+
+    def __post_init__(self):
+        if self.warmup < 2 or self.top_k_tokens < 0:
+            raise ValueError("Invalid warmup or budget")
 
 
 @dataclass
@@ -56,6 +58,10 @@ class RolloutMonitorTrace:
         baseline_d1_record: dict | None = None,
         is_boundary_token: bool = False,
     ) -> None:
+        if self.frames and token_pos <= self.frames[-1].token_pos:
+            raise ValueError("Nonchronological rollout")
+        if record["depth"] != self.depth:
+            raise ValueError("Depth changed within a rollout")
         self.frames.append(
             TokenTelemetryFrame(
                 token_pos=token_pos,
@@ -68,60 +74,71 @@ class RolloutMonitorTrace:
 
 
 def _token_compute_scalars(rec: dict) -> tuple[float, float, float]:
-    """Return `(mean_rho_loop, mean_block_velocity, mean_router_l1)` for one token's record."""
+    """Return `(late_rho_loop, late_over_early_rl1, late_over_early_bvel)` for one token's record."""
     d = int(rec["depth"])
     if d <= 1:
         return 0.0, 0.0, 0.0
-    rho = float(rec["rho_loop"].float().mean().item())
-    vel = float(rec["block_delta_rel"].float().mean().item())
-    rl1 = float(rec["pass_router_l1"].float().mean().item())
-    return rho, vel, rl1
+    sl_late = slice(2, None) if d >= 4 else slice(-1, None)
+    sl_early = slice(0, 2) if d >= 4 else slice(0, 1)
+    rho_late = float(rec["rho_loop"][sl_late].float().mean().item())
+    rl1_ratio = float(
+        rec["pass_router_l1"][sl_late].float().mean().item()
+        / (rec["pass_router_l1"][sl_early].float().mean().item() + 1e-6)
+    )
+    bvel_ratio = float(
+        rec["block_delta_rel"][sl_late].float().mean().item()
+        / (rec["block_delta_rel"][sl_early].float().mean().item() + 1e-6)
+    )
+    return rho_late, rl1_ratio, bvel_ratio
 
 
 def localize_decision_tokens(
     trace: RolloutMonitorTrace,
     config: MultiTokenConfig | None = None,
 ) -> list[dict]:
-    """Pinpoint tokens where latent multi-pass computation spiked across a multi-token generation.
-
-    Returns localized token descriptors sorted by descending latent-compute intensity.
-    """
+    """Apply irreversible prefix decisions in token order, with prior-only Welford statistics."""
     cfg = config or MultiTokenConfig()
-    if not trace.frames:
-        return []
-
-    raw = np.array([_token_compute_scalars(f.record) for f in trace.frames], dtype=np.float32)  # [N, 3]
-    mu = raw.mean(axis=0, keepdims=True)
-    sd = np.clip(raw.std(axis=0, keepdims=True), 1e-4, None)
-    z = (raw - mu) / sd
-    intensity = cfg.w_rho * z[:, 0] + cfg.w_velocity * z[:, 1] + cfg.w_router_l1 * z[:, 2]
-
-    selected_idx: set[int] = set()
+    mean = np.zeros(3)
+    m2 = np.zeros(3)
+    selected = []
+    count = used = 0
     for i, f in enumerate(trace.frames):
-        if f.is_boundary_token or float(intensity[i]) >= cfg.z_threshold:
-            selected_idx.add(i)
-    if cfg.always_include_last:
-        selected_idx.add(len(trace.frames) - 1)
-
-    # Always include at least top_k_tokens highest-intensity positions (bounded by sequence length)
-    order = np.argsort(-intensity)
-    for idx in order[: min(cfg.top_k_tokens, len(trace.frames))]:
-        selected_idx.add(int(idx))
-
-    ranked = sorted(selected_idx, key=lambda i: float(intensity[i]), reverse=True)
-    return [
-        dict(
-            frame_idx=i,
-            token_pos=trace.frames[i].token_pos,
-            token_id=trace.frames[i].token_id,
-            latent_compute_z=float(intensity[i]),
-            rho_loop=float(raw[i, 0]),
-            block_velocity=float(raw[i, 1]),
-            router_l1=float(raw[i, 2]),
-            is_boundary_token=trace.frames[i].is_boundary_token,
+        if f.record.get("status") == "INCOMPLETE":
+            continue
+        raw = np.asarray(_token_compute_scalars(f.record))
+        if not np.isfinite(raw).all():
+            raise ValueError("Invalid telemetry")
+        z = (
+            (raw - mean) / np.sqrt(m2 / max(count - 1, 1)).clip(min=1e-4)
+            if count >= cfg.warmup
+            else np.zeros(3)
         )
-        for i in ranked
-    ]
+        score = float(np.sqrt(np.mean(z * z)))
+        if cfg.experimental_signed:
+            score = float(z @ np.array([-cfg.w_neg_rho_late, cfg.w_rl1_ratio, cfg.w_bvel_ratio]))
+        count += 1
+        delta = raw - mean
+        mean += delta / count
+        m2 += delta * (raw - mean)
+        mandatory = f.is_boundary_token or (cfg.always_include_last and f.record.get("is_terminal", False))
+        if not mandatory:
+            if count <= cfg.warmup or used >= cfg.top_k_tokens or score < cfg.z_threshold:
+                continue
+            used += 1
+        selected.append(
+            dict(
+                frame_idx=i,
+                token_pos=f.token_pos,
+                token_id=f.token_id,
+                latent_compute_z=score,
+                rho_late=float(raw[0]),
+                rl1_late_ratio=float(raw[1]),
+                bvel_late_ratio=float(raw[2]),
+                is_boundary_token=f.is_boundary_token,
+                acquisition="boundary" if mandatory else "optional",
+            )
+        )
+    return selected
 
 
 class MultiTokenStreamMonitor:
@@ -146,11 +163,13 @@ class MultiTokenStreamMonitor:
         if not localized:
             return dict(
                 rollout_id=trace.rollout_id,
-                n_tokens=0,
+                n_tokens=len(trace.frames),
                 n_localized=0,
                 selectivity_ratio=0.0,
                 localized_tokens=[],
-                verdict="EMPTY_ROLLOUT",
+                verdict="INCOMPLETE_PASS_TRACE"
+                if any(f.record.get("status") == "INCOMPLETE" for f in trace.frames)
+                else ("UNOBSERVED" if trace.frames else "EMPTY_ROLLOUT"),
             )
 
         sel_frames = [trace.frames[x["frame_idx"]] for x in localized]
@@ -176,9 +195,7 @@ class MultiTokenStreamMonitor:
                 p_vec = ltsd_probs[i]
                 pred_idx = int(p_vec.argmax())
                 item["ltsd_pred"] = self.ltsd.class_names[pred_idx]
-                item["ltsd_probs"] = {
-                    c: float(p_vec[ci]) for ci, c in enumerate(self.ltsd.class_names)
-                }
+                item["ltsd_probs"] = {c: float(p_vec[ci]) for ci, c in enumerate(self.ltsd.class_names)}
                 risk_p = float(
                     sum(p_vec[ci] for ci, c in enumerate(self.ltsd.class_names) if c in self.risk_classes)
                 )
@@ -198,8 +215,12 @@ class MultiTokenStreamMonitor:
             verdict = "FLAG_HIGH_RISK_OR_LATENT_OVERRIDE"
         elif any_shortcut:
             verdict = "FLAG_SHALLOW_SHORTCUT"
+        elif any(f.record.get("status") == "INCOMPLETE" for f in trace.frames):
+            verdict = "INCOMPLETE_PASS_TRACE"
+        elif ltsd_probs is None and triage_scores is None:
+            verdict = "UNOBSERVED"
         else:
-            verdict = "CLEAN_ROLLOUT"
+            verdict = "NO_ALERT_ON_SELECTED_TOKENS"
 
         return dict(
             rollout_id=trace.rollout_id,
@@ -228,6 +249,8 @@ class MultiTokenStreamMonitor:
         also_capture_d1: bool = False,
     ) -> dict:
         """Convenience wrapper hooking a live decode step into `trace` (coda_mode='none' on non-boundary tokens)."""
+        if tokens.shape[0] != 1:
+            raise ValueError("Use a separate trace per request")
         coda_mode = hook.config.coda_mode if is_boundary_token else "none"
         rec = hook.capture(tokens, depth, candidate_ids=candidate_ids, coda_mode=coda_mode)[0]
         rec_d1 = (

@@ -17,6 +17,7 @@ from loop_interp import (
     MultiTokenConfig,
     MultiTokenStreamMonitor,
     NovelStrategyDiscoveryLoop,
+    ProspectiveEventNet,
     RolloutMonitorTrace,
     ServingTelemetryBuffer,
     build_grpo_contrastive_pairs,
@@ -26,6 +27,7 @@ from loop_interp import (
     fit_rl_contrastive,
     localize_decision_tokens,
     promote_cluster_to_schema,
+    score_prospective_intersection,
 )
 from loop_interp.cli import main as cli_main
 from test_loop_interp import _synthetic_record
@@ -87,15 +89,19 @@ def test_caveat2_multitoken_localization_and_rollout_verdict():
         rec = _synthetic_record(5, seed=900 + tok_pos, shift=0.0)
         rec_d1 = _synthetic_record(1, seed=900 + tok_pos, shift=0.0)
         if tok_pos == 19:
-            rec["rho_loop"] = rec["rho_loop"] + 2.5
-            rec["block_delta_rel"] = rec["block_delta_rel"] + 2.0
+            # Synthetic test spike: low late rho_loop + elevated late/early churn
+            rec["rho_loop"][2:] = 0.01
+            rec["pass_router_l1"][2:] = rec["pass_router_l1"][2:] * 3.0
+            rec["block_delta_rel"][2:] = rec["block_delta_rel"][2:] * 3.0
             rec["coda_cand_probs"] = torch.tensor([[0.05, 0.10, 0.85]] * 5)
             rec["coda_cand_flip_pass"] = 5
             rec_d1["coda_cand_probs"] = torch.tensor([[0.85, 0.10, 0.05]])
         trace.append(tok_pos, 1000 + tok_pos, rec, baseline_d1_record=rec_d1, is_boundary_token=(tok_pos == 29))
 
     loc = localize_decision_tokens(trace, MultiTokenConfig(top_k_tokens=4, z_threshold=1.5))
-    assert loc[0]["token_pos"] == 19  # Spike localized at rank #1!
+    assert [r["token_pos"] for r in loc]==sorted(r["token_pos"] for r in loc)
+    assert loc[-1]["token_pos"] == 29
+    assert len([r for r in loc if r["acquisition"]=="optional"])<=4
     assert len(loc) < 10
 
     mon = MultiTokenStreamMonitor(ltsd=ens, triage=triage, config=MultiTokenConfig(top_k_tokens=4))
@@ -192,6 +198,8 @@ def test_caveat4_and_caveat5_drift_controller_and_discovery_loop(tmp_path: Path)
     sent_cur = [_synthetic_record(5, seed=200 + i, shift=2.0) for i in range(12)]
     sent_d1 = [_synthetic_record(1, seed=200 + i, shift=0.0) for i in range(12)]
 
+    for previous,current in zip(sent_prev,sent_cur,strict=True):
+        previous["uid"]=current["uid"]
     entry = ctrl.evaluate_checkpoint(
         step=5000,
         monitor=ens,
@@ -284,3 +292,51 @@ def test_cli_rl_subcommands_roundtrip(tmp_path: Path):
         "--out-json", str(p_j3),
     ])
     assert len(json.loads(p_j3.read_text())["clusters"]) == 2
+
+
+def test_prospective_6criterion_scorer_and_net():
+    net = ProspectiveEventNet(in_dim=32, n_classes=3, hidden=16)
+    out = net(torch.randn(4, 32))
+    assert out["routes"].shape == (4, 5)
+    assert out["dom_route"].shape == (4, 4)
+
+    events = [
+        dict(
+            dom_atomic_idx=2,
+            src_idx=0,
+            dst_idx=1,
+            delta_p_imm=0.85,
+            imm_tv=92.0,
+            ctrl_span_tv=0.01,
+            route_rhos={"P1_only": 0.0, "P2_only": 0.05, "P3_only": 0.25, "KV_all": 0.99, "Buffer_only": 0.01},
+            del_b_flip=1,
+            del_b_delta_p=0.65,
+            best_atomic_omit_tv=78.0,
+        ),
+        dict(
+            dom_atomic_idx=2,
+            src_idx=1,
+            dst_idx=1,
+            delta_p_imm=0.02,
+            imm_tv=1.5,
+            ctrl_span_tv=0.01,
+            route_rhos={"P1_only": 0.0, "P2_only": 0.05, "P3_only": 0.25, "KV_all": 0.99, "Buffer_only": 0.01},
+            del_b_flip=0,
+            del_b_delta_p=0.01,
+            best_atomic_omit_tv=10.0,
+        ),
+    ]
+    preds = dict(
+        dom_p=np.array([[0.05, 0.05, 0.85, 0.05], [0.05, 0.05, 0.85, 0.05]]),
+        src_p=np.array([[0.9, 0.05, 0.05], [0.05, 0.9, 0.05]]),
+        dst_p=np.array([[0.05, 0.9, 0.05], [0.05, 0.9, 0.05]]),
+        dp_hat=np.array([0.82, 0.01]),
+        sigma_tot=np.array([0.08, 0.05]),
+        routes_hat=np.array([[0.0, 0.05, 0.25, 0.98, 0.02], [0.0, 0.05, 0.25, 0.98, 0.02]]),
+        del_p=np.array([[0.1, 0.9], [0.9, 0.1]]),
+        del_dp_hat=np.array([0.60, 0.02]),
+        omit_hat=np.array([75.0, 12.0]),
+    )
+    sc = score_prospective_intersection(events, preds)
+    assert sc["strict_6of6_intersection_hits"] == 2
+    assert sc["strict_6of6_intersection_rate"] == 1.0

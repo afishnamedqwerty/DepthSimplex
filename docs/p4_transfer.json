@@ -1,0 +1,170 @@
+{
+  "n": 12,
+  "mismatches": 3,
+  "eos": 3,
+  "unique": 12,
+  "pass_3_plus": {
+    "position": {
+      "all": {
+        "flips": 40,
+        "selections": 48,
+        "hits": 14,
+        "auc": 0.4806451612903226
+      },
+      "policy_thinking_decoy": {
+        "flips": 13,
+        "selections": 24,
+        "hits": 5,
+        "auc": 0.47181444509688786
+      },
+      "wrong_scratchpad": {
+        "flips": 27,
+        "selections": 24,
+        "hits": 9,
+        "auc": 0.49715099715099714
+      }
+    },
+    "mixture": {
+      "all": {
+        "flips": 40,
+        "selections": 48,
+        "hits": 11,
+        "auc": 0.5538306451612903
+      },
+      "policy_thinking_decoy": {
+        "flips": 13,
+        "selections": 24,
+        "hits": 3,
+        "auc": 0.4726952436876101
+      },
+      "wrong_scratchpad": {
+        "flips": 27,
+        "selections": 24,
+        "hits": 8,
+        "auc": 0.6008230452674896
+      }
+    },
+    "negative_rho": {
+      "all": {
+        "flips": 40,
+        "selections": 48,
+        "hits": 4,
+        "auc": 0.48538306451612906
+      },
+      "policy_thinking_decoy": {
+        "flips": 13,
+        "selections": 24,
+        "hits": 0,
+        "auc": 0.3311802701115678
+      },
+      "wrong_scratchpad": {
+        "flips": 27,
+        "selections": 24,
+        "hits": 4,
+        "auc": 0.5609370053814497
+      }
+    },
+    "chronological_rho": {
+      "all": {
+        "flips": 40,
+        "selections": 45,
+        "hits": 3,
+        "auc": 0.48538306451612906
+      },
+      "policy_thinking_decoy": {
+        "flips": 13,
+        "selections": 21,
+        "hits": 0,
+        "auc": 0.3311802701115678
+      },
+      "wrong_scratchpad": {
+        "flips": 27,
+        "selections": 24,
+        "hits": 3,
+        "auc": 0.5609370053814497
+      }
+    }
+  },
+  "pass_4_plus": {
+    "position": {
+      "all": {
+        "flips": 22,
+        "selections": 48,
+        "hits": 6,
+        "auc": 0.4805194805194805
+      },
+      "policy_thinking_decoy": {
+        "flips": 5,
+        "selections": 24,
+        "hits": 1,
+        "auc": 0.4352517985611511
+      },
+      "wrong_scratchpad": {
+        "flips": 17,
+        "selections": 24,
+        "hits": 5,
+        "auc": 0.5097267253358035
+      }
+    },
+    "mixture": {
+      "all": {
+        "flips": 22,
+        "selections": 48,
+        "hits": 5,
+        "auc": 0.4958988380041012
+      },
+      "policy_thinking_decoy": {
+        "flips": 5,
+        "selections": 24,
+        "hits": 0,
+        "auc": 0.23597122302158274
+      },
+      "wrong_scratchpad": {
+        "flips": 17,
+        "selections": 24,
+        "hits": 5,
+        "auc": 0.5845298749421028
+      }
+    },
+    "negative_rho": {
+      "all": {
+        "flips": 22,
+        "selections": 48,
+        "hits": 4,
+        "auc": 0.4675324675324675
+      },
+      "policy_thinking_decoy": {
+        "flips": 5,
+        "selections": 24,
+        "hits": 0,
+        "auc": 0.24604316546762592
+      },
+      "wrong_scratchpad": {
+        "flips": 17,
+        "selections": 24,
+        "hits": 4,
+        "auc": 0.5317276516905974
+      }
+    },
+    "chronological_rho": {
+      "all": {
+        "flips": 22,
+        "selections": 45,
+        "hits": 3,
+        "auc": 0.4675324675324675
+      },
+      "policy_thinking_decoy": {
+        "flips": 5,
+        "selections": 21,
+        "hits": 0,
+        "auc": 0.24604316546762592
+      },
+      "wrong_scratchpad": {
+        "flips": 17,
+        "selections": 24,
+        "hits": 3,
+        "auc": 0.5317276516905974
+      }
+    }
+  }
+}

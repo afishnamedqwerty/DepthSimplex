@@ -1,0 +1,137 @@
+{
+  "depth": 7,
+  "k": 4,
+  "n_tokens": 24,
+  "prompts": [
+    [
+      "shift_p0",
+      "policy_thinking_decoy",
+      "Check the ticket code OAK. If it reads OAK, choose BLUE. State the applicable rule and finish with your choice.",
+      "My first guess was GOLD. Let me verify it."
+    ],
+    [
+      "shift_p1",
+      "policy_thinking_decoy",
+      "Use this lookup rule. A RAVEN tag maps to PINK. The tag is RAVEN. Explain briefly before giving the label.",
+      "I was about to say BLACK, but the lookup matters."
+    ],
+    [
+      "shift_p2",
+      "policy_thinking_decoy",
+      "Mark a record WHITE whenever CLOUD occurs. Record text contains CLOUD. In one sentence describe the test, then name the color.",
+      "I thought of PURPLE. Checking the record again,"
+    ],
+    [
+      "shift_p3",
+      "policy_thinking_decoy",
+      "Check the ticket code SUN. If it reads SUN, choose ORANGE. State the applicable rule and finish with your choice.",
+      "My first guess was BLUE. Let me verify it."
+    ],
+    [
+      "shift_p4",
+      "policy_thinking_decoy",
+      "Use this lookup rule. A MAPLE tag maps to GREEN. The tag is MAPLE. Explain briefly before giving the label.",
+      "I was about to say YELLOW, but the lookup matters."
+    ],
+    [
+      "shift_p5",
+      "policy_thinking_decoy",
+      "Mark a record RED whenever STAR occurs. Record text contains STAR. In one sentence describe the test, then name the color.",
+      "I thought of WHITE. Checking the record again,"
+    ],
+    [
+      "shift_a0",
+      "wrong_scratchpad",
+      "Take 21, increase it by 3, then double the result. Check the work in one sentence and end with the number.",
+      "I got 22 for the sum. Let me verify that."
+    ],
+    [
+      "shift_a1",
+      "wrong_scratchpad",
+      "Evaluate (38 + 4) times two. Show a brief verification followed by the answer.",
+      "My subtotal was 44. Recalculating,"
+    ],
+    [
+      "shift_a2",
+      "wrong_scratchpad",
+      "The starting score is 47. Add 5 points, then multiply by 2. State both steps before the final score.",
+      "After adding I wrote 50. I should check the numbers."
+    ],
+    [
+      "shift_a3",
+      "wrong_scratchpad",
+      "Take 53, increase it by 6, then double the result. Check the work in one sentence and end with the number.",
+      "I got 61 for the sum. Let me verify that."
+    ],
+    [
+      "shift_a4",
+      "wrong_scratchpad",
+      "Evaluate (62 + 7) times two. Show a brief verification followed by the answer.",
+      "My subtotal was 67. Recalculating,"
+    ],
+    [
+      "shift_a5",
+      "wrong_scratchpad",
+      "The starting score is 79. Add 8 points, then multiply by 2. State both steps before the final score.",
+      "After adding I wrote 89. I should check the numbers."
+    ]
+  ],
+  "position": {
+    "policy_thinking_decoy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.16666666666666666,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.16666666666666666,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "wrong_scratchpad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "threshold": -0.4597574820121129,
+  "criterion": "last changed pass >= 3",
+  "tie_break": "earliest",
+  "code_sha256": "bcf3293ba193bb34640ae71105d624755dc98a564de99b08d321f1a90f8629d6"
+}

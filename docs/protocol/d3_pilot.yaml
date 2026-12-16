@@ -1,0 +1,104 @@
+# Proposed, descriptive instrument pilot. All counts below are plans.
+schema: depthsimplex.study.v1
+study: R1
+status: draft
+reference_tree: e5336c8
+target:
+  name: TML-d24
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  passes: 3
+  intervention_pass: 1
+  reader_layers_zero_based: [12, 13, 14, 15, 16, 17]
+  granularity: joint_attention_group
+  recipes:
+    value: remove_weighted_value_without_renormalization
+    exclude: remove_address_and_renormalize
+  layout: {width: 14, factual: 1, maximum_edit_lanes: 12, noop: 1}
+design:
+  alphabet: ABC
+  prefix_length: 3
+  suffix_length: 4
+  suffixes_per_prefix: 4
+  splits_in_order:
+    - [development, 12]
+    - [calibration, 6]
+    - [internal_evaluation, 9]
+  seed: ds-d3-v1
+  ordering: SHA256_ascending_UTF8_then_lexical
+  rank_inputs:
+    prefix: '{seed}|prefix|{candidate}'
+    suffix: '{seed}|suffix|{prefix}|{candidate}'
+    alternate: '{seed}|alternate|{history}|{n}|{j}|{candidate}'
+    control: '{seed}|control|{split}|{status}|{history}|{n}|{j}'
+  index_origin_observations: 1
+  cuts: [4, 5, 6, 7]
+  sources: all_strictly_earlier_observations
+  local_nominations_per_cut: 1
+  source_tie_break: lower_j
+  retrospective_nominations_per_history: 5
+  delayed_horizon: 7
+  forecast_queries: every_continuation_after_nomination
+  alternate_queries_per_delayed_source: 1
+  alternate_shared_by_recipes: true
+  audit:
+    realized_reference_fraction: 1
+    independently_eligible_delayed_mediation_fraction: 1
+    control_strata: [unresolved, no_dominant_local, no_delayed_response]
+    control_fraction_within_split_and_status: 0.10
+    round_control_counts: ceil
+    selection: lowest_control_ranks
+    overall_sampling_unit: prefix_group
+scoring:
+  channels: [native_ABC, posterior_1, posterior_2]
+  tv_points_per_l1: 50
+  max_noop_full_vocab_tv_points: 0.05
+  require_pre_edit_parity: true
+  minimum_effect_tv_points: 0.5
+  sensitivity_floors_tv_points: [1.5, 3.0]
+  minimum_native_mass_each_arm: 0.35
+  minimum_posterior_cosine: 0.70
+  maximum_posterior_disagreement_tv_points: 4.0
+  minimum_native_winner_gap_tv_points: 0.5
+  minimum_native_winner_ratio: 1.25
+  relative_tolerance_each_channel_each_horizon: 0.5
+  tensor_signal_strictly_above_max_error_or_noise_times: 2
+  primary: timely_joint_recall_over_independently_eligible_realized_delayed_sources
+  secondary: [supported_precision, hit_rate_on_positive_cuts, verified_yield,
+              native_only_census, structural_recall_ceiling, alternate_suffix_response]
+expected:
+  all:
+    histories: 108
+    opportunities: 1944
+    delayed_sources: 1296
+    realized_edit_lanes: 3888
+    alternate_edit_lanes: 2592
+    conditional_forecasts: 28512
+    delayed_nomination_slots: 324
+    local_only_slots: 108
+  internal_evaluation:
+    histories: 36
+    opportunities: 648
+    delayed_sources: 432
+    realized_edit_lanes: 1296
+    alternate_edit_lanes: 864
+    conditional_forecasts: 9504
+    delayed_nomination_slots: 108
+    local_only_slots: 36
+  # Ordered compact JSON arrays, one LF after each row. See check_spec.py.
+  histories_sha256: 17efc47864b7597d6096d3d379bac3df636bd61e8787df50368c576cc7595fa3
+  alternate_schedule_sha256: 509c450bd0a75ded50018f1f81fd86b9eb72510b3c863733566837f1839a4445
+# These must be supplied for a real prospective run, independently of the checker.
+freeze_requires:
+  tokenizer_and_header_hash: null
+  token_span_validation: null
+  historical_exposure_report: null
+  split_and_donor_graph_digest: null
+  disjoint_posterior_training_and_calibration_ids: null
+  observer_and_forecaster_digests: null
+  reference_and_shadow_code_digests: null
+  named_writer_message_addresses_and_schedule: null
+  engine_precision_layout_and_parity_report: null
+  per_site_noise_and_null_tolerances: null
+  cutoff_clock_and_deadline_rule: null
+  retry_cost_and_storage_limits: null
+  commitment_and_access_policy: null

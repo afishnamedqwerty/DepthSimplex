@@ -20,6 +20,7 @@ import time
 import numpy as np
 import torch
 
+from f5_sentinels import f5_sentinels
 from loop_interp import (
     CheckpointDriftController,
     DirectionalTriage,
@@ -139,9 +140,9 @@ def main():
     drift_entry = ctrl.evaluate_checkpoint(
         step=20000,
         monitor=base_mon,
-        sentinel_deep=f5_d7,
-        sentinel_d1=f5_d1,
-        prev_sentinel_deep=m1_d7,
+        sentinel_deep=f5_sentinels(f5_d7),
+        sentinel_d1=f5_sentinels(f5_d1),
+        prev_sentinel_deep=None,  # No previous F5 checkpoint in this bundle.
         tier3_eval_pairs=t3_blob["test"],
         tier3_cal_pairs=t3_blob["cal"],
         obs_anchor_records=tr_ws,

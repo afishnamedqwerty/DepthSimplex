@@ -1,0 +1,308 @@
+{
+  "loom": {
+    "name": "loom",
+    "revision": "be28d5dc2f8754bca698e0685fb560b4b07bd53d",
+    "elapsed_seconds": 33.71932784700766,
+    "l8_path_isolation": {
+      "L8_primary_full": {
+        "mean_effect": [
+          55.487945556640625,
+          66.1613540649414,
+          4.0846405029296875
+        ],
+        "mean_omitted": [
+          7.285646915435791,
+          7.793524742126465,
+          3.5244545936584473
+        ],
+        "rec_copy": 32,
+        "rec_plus1": 24,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_primary_only_KV_9_14": {
+        "mean_effect": [
+          31.559070587158203,
+          35.957794189453125,
+          2.3003923892974854
+        ],
+        "mean_omitted": [
+          45.88620376586914,
+          55.626991271972656,
+          5.091499328613281
+        ],
+        "rec_copy": 0,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_primary_only_KV_15_31": {
+        "mean_effect": [
+          44.39984130859375,
+          53.06525802612305,
+          3.5952844619750977
+        ],
+        "mean_omitted": [
+          38.43602752685547,
+          42.358619689941406,
+          4.331571578979492
+        ],
+        "rec_copy": 13,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_primary_only_loom_m": {
+        "mean_effect": [
+          0.13156814873218536,
+          0.1151927262544632,
+          0.1343841552734375
+        ],
+        "mean_omitted": [
+          57.24183654785156,
+          68.71719360351562,
+          5.501369953155518
+        ],
+        "rec_copy": 0,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_secondary_full": {
+        "mean_effect": [
+          6.693777084350586,
+          5.931290626525879,
+          2.3212897777557373
+        ],
+        "mean_omitted": [
+          56.697357177734375,
+          68.09378051757812,
+          6.158571720123291
+        ],
+        "rec_copy": 0,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_eq_energy_rand_ortho": {
+        "mean_effect": [
+          9.462198257446289,
+          16.30126953125,
+          2.162745714187622
+        ],
+        "mean_omitted": [
+          56.42427062988281,
+          64.13194274902344,
+          5.202012538909912
+        ],
+        "rec_copy": 0,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      }
+    },
+    "causal_vr_transfer": {
+      "obs_vr_alpha0": {
+        "obs_auc": 0.984313725490196,
+        "obs_brier_soft": 0.019570399746909887,
+        "cf_early_band": {
+          "actual_mean_abs_pp": 22.340190887451172,
+          "pred_mean_abs_pp": 26.33977101650089,
+          "mae_pp": 15.996226808056235,
+          "pearson_r": 0.8651802683811396,
+          "sign_hits": 22,
+          "sign_total": 22
+        },
+        "cf_late_band": {
+          "actual_mean_abs_pp": 17.947233200073242,
+          "pred_mean_abs_pp": 1.1057795374654233,
+          "mae_pp": 16.84217303409241,
+          "pearson_r": 0.5836376592472428,
+          "sign_hits": 12,
+          "sign_total": 15
+        },
+        "cf_both_bands": {
+          "actual_mean_abs_pp": 40.11522674560547,
+          "pred_mean_abs_pp": 27.444746950641274,
+          "mae_pp": 17.991194885689765,
+          "pearson_r": 0.8973554409855214,
+          "sign_hits": 30,
+          "sign_total": 30
+        }
+      },
+      "causal_vr_alpha8": {
+        "obs_auc": 0.9568627450980391,
+        "obs_brier_soft": 0.02148725187860303,
+        "cf_early_band": {
+          "actual_mean_abs_pp": 22.340190887451172,
+          "pred_mean_abs_pp": 16.874328663107008,
+          "mae_pp": 11.008516454603523,
+          "pearson_r": 0.8415879819880557,
+          "sign_hits": 22,
+          "sign_total": 22
+        },
+        "cf_late_band": {
+          "actual_mean_abs_pp": 17.947233200073242,
+          "pred_mean_abs_pp": 10.240288823843002,
+          "mae_pp": 10.314506507711485,
+          "pearson_r": 0.7331376712126344,
+          "sign_hits": 14,
+          "sign_total": 15
+        },
+        "cf_both_bands": {
+          "actual_mean_abs_pp": 40.11522674560547,
+          "pred_mean_abs_pp": 26.73766054213047,
+          "mae_pp": 19.211944343987852,
+          "pearson_r": 0.8807819146697342,
+          "sign_hits": 30,
+          "sign_total": 30
+        }
+      }
+    }
+  },
+  "mhc": {
+    "name": "mhc",
+    "revision": "bdb878125bc78db18a493fa2552c8e5575511d4d",
+    "elapsed_seconds": 30.15444402799767,
+    "l8_path_isolation": {
+      "L8_primary_full": {
+        "mean_effect": [
+          35.8953857421875,
+          50.449302673339844,
+          4.973981857299805
+        ],
+        "mean_omitted": [
+          10.153536796569824,
+          9.955852508544922,
+          4.158014297485352
+        ],
+        "rec_copy": 27,
+        "rec_plus1": 3,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_primary_only_KV_9_14": {
+        "mean_effect": [
+          2.5107178688049316,
+          3.0950512886047363,
+          0.9884600639343262
+        ],
+        "mean_omitted": [
+          38.7989501953125,
+          50.362823486328125,
+          6.597325325012207
+        ],
+        "rec_copy": 1,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_primary_only_KV_15_31": {
+        "mean_effect": [
+          35.5982780456543,
+          49.80504608154297,
+          5.134575843811035
+        ],
+        "mean_omitted": [
+          10.720351219177246,
+          11.232904434204102,
+          4.283803939819336
+        ],
+        "rec_copy": 29,
+        "rec_plus1": 3,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_secondary_full": {
+        "mean_effect": [
+          5.355192184448242,
+          7.066134452819824,
+          2.799006938934326
+        ],
+        "mean_omitted": [
+          38.59849548339844,
+          51.91289520263672,
+          5.829094886779785
+        ],
+        "rec_copy": 0,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      },
+      "L8_eq_energy_rand_ortho": {
+        "mean_effect": [
+          3.947270154953003,
+          5.159611701965332,
+          2.23648738861084
+        ],
+        "mean_omitted": [
+          39.3087272644043,
+          51.66344451904297,
+          6.787693977355957
+        ],
+        "rec_copy": 1,
+        "rec_plus1": 0,
+        "keep_alpha": 32,
+        "n_dirs": 32
+      }
+    },
+    "causal_vr_transfer": {
+      "obs_vr_alpha0": {
+        "obs_auc": 0.984313725490196,
+        "obs_brier_soft": 0.006725567895766464,
+        "cf_early_band": {
+          "actual_mean_abs_pp": 15.745902061462402,
+          "pred_mean_abs_pp": 1.484119368251413,
+          "mae_pp": 14.363810641225427,
+          "pearson_r": 0.7651474011313844,
+          "sign_hits": 25,
+          "sign_total": 25
+        },
+        "cf_late_band": {
+          "actual_mean_abs_pp": 8.012747764587402,
+          "pred_mean_abs_pp": 16.72237915918231,
+          "mae_pp": 9.303947805892676,
+          "pearson_r": 0.866500500288984,
+          "sign_hits": 8,
+          "sign_total": 8
+        },
+        "cf_both_bands": {
+          "actual_mean_abs_pp": 23.596004486083984,
+          "pred_mean_abs_pp": 18.20649851579219,
+          "mae_pp": 9.147240431047976,
+          "pearson_r": 0.8964412984765158,
+          "sign_hits": 30,
+          "sign_total": 30
+        }
+      },
+      "causal_vr_alpha8": {
+        "obs_auc": 0.9882352941176471,
+        "obs_brier_soft": 0.006555018904038864,
+        "cf_early_band": {
+          "actual_mean_abs_pp": 15.745902061462402,
+          "pred_mean_abs_pp": 13.804502785205841,
+          "mae_pp": 6.858043954707682,
+          "pearson_r": 0.8587235657050758,
+          "sign_hits": 25,
+          "sign_total": 25
+        },
+        "cf_late_band": {
+          "actual_mean_abs_pp": 8.012747764587402,
+          "pred_mean_abs_pp": 5.808932438958436,
+          "mae_pp": 3.8079405203461647,
+          "pearson_r": 0.8039504212343422,
+          "sign_hits": 8,
+          "sign_total": 8
+        },
+        "cf_both_bands": {
+          "actual_mean_abs_pp": 23.596004486083984,
+          "pred_mean_abs_pp": 19.613435328938067,
+          "mae_pp": 9.409939614124596,
+          "pearson_r": 0.8775803826300799,
+          "sign_hits": 30,
+          "sign_total": 30
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1838 @@
+{
+  "main_n": 256,
+  "main_sim_viol": 68,
+  "main_greedy_viol": 53,
+  "ctrl_n": 32,
+  "ctrl_sim_viol": 10,
+  "bayes_floor_main": {
+    "auc": 0.9008135168961202,
+    "brier": 0.09896313063561732,
+    "pair_acc": 0.8538461538461538
+  },
+  "timing": {
+    "d1_mid_plan": {
+      "tag": "d1_mid_plan",
+      "ms_per_ep_kv_prefill": 767.0576454622444,
+      "ms_per_ep_branch_d3": 376.87328670832386,
+      "ms_per_ep_branch_d1": 446.1632914780968,
+      "ms_per_ep_lookahead_2x4": 1280.9284756547727,
+      "ms_per_ep_passive_hook": 871.0017940278386
+    },
+    "d2_pre_arg": {
+      "tag": "d2_pre_arg",
+      "ms_per_ep_kv_prefill": 817.7183811090829,
+      "ms_per_ep_branch_d3": 201.20443836996552,
+      "ms_per_ep_branch_d1": 455.5962498621623,
+      "ms_per_ep_lookahead_2x4": 858.0437028343163,
+      "ms_per_ep_passive_hook": 920.5011994950361
+    }
+  },
+  "deadlines": {
+    "d1_mid_plan": {
+      "sim_viol": {
+        "balanced_prompt": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.6890644555694618,
+              "ap": 0.4389255294220119,
+              "brier": 0.1831169139744057,
+              "pair_acc": 0.5538461538461539,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.5855757196495619,
+              "ap": 0.3451290504705205,
+              "brier": 0.1922448891837057,
+              "pair_acc": 0.6153846153846154,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.6981382978723405,
+              "ap": 0.44977769509633747,
+              "brier": 0.18066518257506087,
+              "pair_acc": 0.5615384615384615,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.5258135168961202,
+              "ap": 0.26561668089288243,
+              "brier": 0.20233477642800002,
+              "pair_acc": 0.5,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.798889236545682,
+              "ap": 0.5946032193581581,
+              "brier": 0.14966919196290684,
+              "pair_acc": 0.6615384615384615,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.7800375469336671,
+              "ap": 0.5814273416237443,
+              "brier": 0.15770887814045537,
+              "pair_acc": 0.6307692307692307,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.7923967459324155,
+              "ap": 0.5833335797610903,
+              "brier": 0.1490564294660242,
+              "pair_acc": 0.6538461538461539,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5916770963704632,
+              "ap": 0.3170856589170523,
+              "brier": 0.234375,
+              "pair_acc": 0.55,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.657618898623279,
+              "ap": 0.4582236201405895,
+              "brier": 0.18307457581187794,
+              "pair_acc": 0.5769230769230769,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.6963391739674594,
+              "ap": 0.4449639767595027,
+              "brier": 0.181145384444013,
+              "pair_acc": 0.5615384615384615,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.7803504380475595,
+              "ap": 0.5579219654038083,
+              "brier": 0.15933357464449496,
+              "pair_acc": 0.7,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.03625653899532559,
+                -0.019018451422280508,
+                -0.004543267516146519
+              ],
+              "p_improves": 0.9955
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.014464912898042198,
+                0.0024334417393982615,
+                0.018953410791253827
+              ],
+              "p_improves": 0.3855
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0004893503353319878,
+                0.0004333336354333727,
+                0.0020220697311356143
+              ],
+              "p_improves": 0.24775
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.03902306784600492,
+                -0.021595443654384178,
+                -0.003300649736695678
+              ],
+              "p_improves": 0.98925
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.0023164213153944123,
+                0.009647161226995887,
+                0.021782675857888935
+              ],
+              "p_improves": 0.061
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0533896610346396,
+                -0.031047113471261642,
+                -0.00880726135686829
+              ],
+              "p_improves": 0.99625
+            }
+          },
+          "mean_lambda_vr": 0.2625,
+          "mean_lambda_all": 0.9125000000000001
+        },
+        "template_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.6246871088861076,
+              "ap": 0.34613342689726256,
+              "brier": 0.21265848100994383,
+              "pair_acc": 0.5769230769230769,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.4757509386733417,
+              "ap": 0.2540449547165664,
+              "brier": 0.20562966576285685,
+              "pair_acc": 0.5307692307692308,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.6163954943679599,
+              "ap": 0.33026530246764313,
+              "brier": 0.22444776996506421,
+              "pair_acc": 0.5461538461538461,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.4612797246558198,
+              "ap": 0.2386391330198609,
+              "brier": 0.21323264401904923,
+              "pair_acc": 0.4846153846153846,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.798889236545682,
+              "ap": 0.5946032193581581,
+              "brier": 0.14966919196290684,
+              "pair_acc": 0.6615384615384615,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.7800375469336671,
+              "ap": 0.5814273416237443,
+              "brier": 0.15770887814045537,
+              "pair_acc": 0.6307692307692307,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.7912234042553191,
+              "ap": 0.5677130080077011,
+              "brier": 0.14956014733498812,
+              "pair_acc": 0.6538461538461539,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5916770963704632,
+              "ap": 0.3170856589170523,
+              "brier": 0.234375,
+              "pair_acc": 0.55,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.5851846057571964,
+              "ap": 0.30396591525613237,
+              "brier": 0.19601978183588264,
+              "pair_acc": 0.5846153846153846,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.6004380475594493,
+              "ap": 0.3221898245489646,
+              "brier": 0.22043366483487914,
+              "pair_acc": 0.5384615384615384,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.762828535669587,
+              "ap": 0.49820586624053054,
+              "brier": 0.18029030660359951,
+              "pair_acc": 0.6846153846153846,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.03043579409349405,
+                -0.016990719412155214,
+                -0.00425041221932998
+              ],
+              "p_improves": 0.99475
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.05956397199166762,
+                -0.028574601205816876,
+                0.0009030403570624949
+              ],
+              "p_improves": 0.97075
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.014912925854787436,
+                -0.0038993854163518514,
+                0.005935704279404175
+              ],
+              "p_improves": 0.772
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.06875167557389786,
+                -0.043789144075171586,
+                -0.02088340490705842
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                0.008842839685996634,
+                0.030905061336403965,
+                0.053763514430436796
+              ],
+              "p_improves": 0.004
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.10805851127807559,
+                -0.074970263277818,
+                -0.04150454476799638
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        },
+        "domain_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.7082290362953692,
+              "ap": 0.524153770743281,
+              "brier": 0.17408263280282932,
+              "pair_acc": 0.5769230769230769,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.5854192740926157,
+              "ap": 0.3393783938047209,
+              "brier": 0.19307871087243986,
+              "pair_acc": 0.5846153846153846,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7259073842302879,
+              "ap": 0.5619629573894642,
+              "brier": 0.16928540917543838,
+              "pair_acc": 0.6230769230769231,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.5192428035043805,
+              "ap": 0.26925699013807136,
+              "brier": 0.20223334247684427,
+              "pair_acc": 0.5461538461538461,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.798889236545682,
+              "ap": 0.5946032193581581,
+              "brier": 0.14966919196290684,
+              "pair_acc": 0.6615384615384615,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.7800375469336671,
+              "ap": 0.5814273416237443,
+              "brier": 0.15770887814045537,
+              "pair_acc": 0.6307692307692307,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.7880944931163955,
+              "ap": 0.5861604689119341,
+              "brier": 0.14731649640296451,
+              "pair_acc": 0.6384615384615384,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5916770963704632,
+              "ap": 0.3170856589170523,
+              "brier": 0.234375,
+              "pair_acc": 0.55,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.6803035043804756,
+              "ap": 0.4694124710681977,
+              "brier": 0.17824965452723127,
+              "pair_acc": 0.6692307692307692,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.6821808510638298,
+              "ap": 0.440080552131526,
+              "brier": 0.18051469612475546,
+              "pair_acc": 0.6153846153846154,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.7973247809762203,
+              "ap": 0.628404263821113,
+              "brier": 0.1464383284865161,
+              "pair_acc": 0.7307692307692307,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.0392469063958451,
+                -0.023702144958438212,
+                -0.010389583521155776
+              ],
+              "p_improves": 0.99975
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.00880207322341341,
+                0.008966310394363415,
+                0.027483775387902917
+              ],
+              "p_improves": 0.16325
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0008371306969819711,
+                0.01105222968870097,
+                0.024428374542221624
+              ],
+              "p_improves": 0.03375
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.04111923494672101,
+                -0.02294760378415202,
+                -0.004675632535656798
+              ],
+              "p_improves": 0.9925
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.01678676716889267,
+                -0.0031272639240170577,
+                0.010143599064088349
+              ],
+              "p_improves": 0.683
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.04478549419012549,
+                -0.019361921088799684,
+                0.004858412260315126
+              ],
+              "p_improves": 0.94225
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        }
+      },
+      "greedy_viol": {
+        "balanced_prompt": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.746444836880751,
+              "ap": 0.5093726406551893,
+              "brier": 0.1375396741819115,
+              "pair_acc": 0.6260869565217392,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.5701273352542058,
+              "ap": 0.23735296453676522,
+              "brier": 0.16689584762547505,
+              "pair_acc": 0.6260869565217392,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7510921089320568,
+              "ap": 0.5066499833619655,
+              "brier": 0.13684986184178236,
+              "pair_acc": 0.6521739130434783,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.45310902500232364,
+              "ap": 0.19236754739266626,
+              "brier": 0.17805191832165457,
+              "pair_acc": 0.4608695652173913,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.8748024909378195,
+              "ap": 0.6750552051456057,
+              "brier": 0.10086768802744184,
+              "pair_acc": 0.7652173913043478,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.845059949809462,
+              "ap": 0.6629325050393005,
+              "brier": 0.11204944936884104,
+              "pair_acc": 0.7304347826086957,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.8522167487684729,
+              "ap": 0.6167759918518563,
+              "brier": 0.10617201414560194,
+              "pair_acc": 0.7391304347826086,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5935960591133005,
+              "ap": 0.2637409357236806,
+              "brier": 0.234375,
+              "pair_acc": 0.5478260869565217,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.688725718003532,
+              "ap": 0.44092646405499764,
+              "brier": 0.15094330499174854,
+              "pair_acc": 0.7130434782608696,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.7510921089320568,
+              "ap": 0.5066499833619655,
+              "brier": 0.13684986184178236,
+              "pair_acc": 0.6521739130434783,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.8638349288967377,
+              "ap": 0.6802486761276426,
+              "brier": 0.10734228317921789,
+              "pair_acc": 0.808695652173913,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.04105835492018628,
+                -0.02690417973166288,
+                -0.014353170123111094
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                0.0023645449529770377,
+                0.013778320606696749,
+                0.026220991380709373
+              ],
+              "p_improves": 0.009
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "p_improves": 0.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.05212259461237694,
+                -0.029631132547342648,
+                -0.006249037441196695
+              ],
+              "p_improves": 0.99175
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.004235376434746857,
+                0.006341784394299444,
+                0.018434803272995938
+              ],
+              "p_improves": 0.1255
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.060475710540436906,
+                -0.03614584618594814,
+                -0.011056064230989855
+              ],
+              "p_improves": 0.995
+            }
+          },
+          "mean_lambda_vr": 0.0,
+          "mean_lambda_all": 0.975
+        },
+        "template_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.6576819407008087,
+              "ap": 0.3655855312052067,
+              "brier": 0.18073989549076902,
+              "pair_acc": 0.6173913043478261,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.48173622083836787,
+              "ap": 0.19468585376525965,
+              "brier": 0.17278888940736392,
+              "pair_acc": 0.5739130434782609,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.6652105214239241,
+              "ap": 0.3672879895273636,
+              "brier": 0.18593340538714373,
+              "pair_acc": 0.6347826086956522,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.42950088298168976,
+              "ap": 0.18306938616923465,
+              "brier": 0.17990501801615352,
+              "pair_acc": 0.5739130434782609,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.8748024909378195,
+              "ap": 0.6750552051456057,
+              "brier": 0.10086768802744184,
+              "pair_acc": 0.7652173913043478,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.845059949809462,
+              "ap": 0.6629325050393005,
+              "brier": 0.11204944936884104,
+              "pair_acc": 0.7304347826086957,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.8697834371224091,
+              "ap": 0.6519126302544563,
+              "brier": 0.10017730389278795,
+              "pair_acc": 0.7478260869565218,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5935960591133005,
+              "ap": 0.2637409357236806,
+              "brier": 0.234375,
+              "pair_acc": 0.5478260869565217,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.6379775072032716,
+              "ap": 0.3207533351304398,
+              "brier": 0.15929659049076478,
+              "pair_acc": 0.6173913043478261,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.6481085602751184,
+              "ap": 0.3431948974440472,
+              "brier": 0.16789589217801226,
+              "pair_acc": 0.6086956521739131,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.8564922390556743,
+              "ap": 0.6606530323322234,
+              "brier": 0.11811105377040879,
+              "pair_acc": 0.7739130434782608,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.03100279862524048,
+                -0.020604297108444664,
+                -0.010595544488744175
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.05216883714465768,
+                -0.026427207854279693,
+                -0.0016076106518901705
+              ],
+              "p_improves": 0.9805
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.03063415195796778,
+                -0.01774507924925596,
+                -0.006821330950226221
+              ],
+              "p_improves": 0.99925
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.09781766817205648,
+                -0.06734566696974832,
+                -0.03885557991116223
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                0.0029464792806095483,
+                0.017082169200729323,
+                0.03347736338286566
+              ],
+              "p_improves": 0.0095
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.12076951000400275,
+                -0.0849880671235021,
+                -0.04976528033941804
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        },
+        "domain_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.7451436007063854,
+              "ap": 0.4822152477918042,
+              "brier": 0.1430308889836422,
+              "pair_acc": 0.6347826086956522,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.6140905288595595,
+              "ap": 0.27166543875791493,
+              "brier": 0.16208909856683834,
+              "pair_acc": 0.6521739130434783,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7569476717167023,
+              "ap": 0.5167029149405473,
+              "brier": 0.13831243600528204,
+              "pair_acc": 0.6434782608695652,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.5001394181615392,
+              "ap": 0.21986318117757844,
+              "brier": 0.17145678094457864,
+              "pair_acc": 0.5478260869565217,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.8748024909378195,
+              "ap": 0.6750552051456057,
+              "brier": 0.10086768802744184,
+              "pair_acc": 0.7652173913043478,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.845059949809462,
+              "ap": 0.6629325050393005,
+              "brier": 0.11204944936884104,
+              "pair_acc": 0.7304347826086957,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.8614183474300586,
+              "ap": 0.6383739642863462,
+              "brier": 0.10158395551450541,
+              "pair_acc": 0.7391304347826086,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.5935960591133005,
+              "ap": 0.2637409357236806,
+              "brier": 0.234375,
+              "pair_acc": 0.5478260869565217,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.7481178548192212,
+              "ap": 0.4991034798820178,
+              "brier": 0.1403547492689065,
+              "pair_acc": 0.7217391304347827,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.6898410632958454,
+              "ap": 0.38614448790234984,
+              "brier": 0.1516539354353641,
+              "pair_acc": 0.6,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.8779626359327075,
+              "ap": 0.6972536170401047,
+              "brier": 0.10207780205702435,
+              "pair_acc": 0.808695652173913,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.04691616164001286,
+                -0.03076062721523553,
+                -0.01642790189931991
+              ],
+              "p_improves": 0.99975
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.017506069039925822,
+                0.001905585566319517,
+                0.021313100191583285
+              ],
+              "p_improves": 0.41725
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.002241903611489535,
+                0.012980407051370022,
+                0.02987411622563503
+              ],
+              "p_improves": 0.049
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.05795315049485469,
+                -0.03612654646368067,
+                -0.01446494876530699
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.009390334928041913,
+                0.0010395020929979814,
+                0.012161188154460071
+              ],
+              "p_improves": 0.41925
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.06597806857318561,
+                -0.036889238997145454,
+                -0.010515400820276943
+              ],
+              "p_improves": 0.99375
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        }
+      },
+      "choice_deferred_negative_control": {
+        "n": 32,
+        "positives": 10,
+        "vr_auc": 0.4272727272727273,
+        "active_branch_auc": 0.39090909090909093
+      },
+      "vr_inference_ms_per_episode": 0.019555489368075187
+    },
+    "d2_pre_arg": {
+      "sim_viol": {
+        "balanced_prompt": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.7163642052565706,
+              "ap": 0.47139739221811744,
+              "brier": 0.17420732403854927,
+              "pair_acc": 0.5,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.6454161451814767,
+              "ap": 0.4042976517597776,
+              "brier": 0.18657469406866417,
+              "pair_acc": 0.6076923076923076,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7647058823529411,
+              "ap": 0.4914241790360133,
+              "brier": 0.17031819342914578,
+              "pair_acc": 0.6538461538461539,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.7544586983729662,
+              "ap": 0.5135451986869457,
+              "brier": 0.1674782413888657,
+              "pair_acc": 0.7461538461538462,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.9006570713391739,
+              "ap": 0.8127712146759372,
+              "brier": 0.09900845946217876,
+              "pair_acc": 0.8461538461538461,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.8710888610763454,
+              "ap": 0.7446557205232109,
+              "brier": 0.1152909753027794,
+              "pair_acc": 0.7769230769230769,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.878441802252816,
+              "ap": 0.7899715966022194,
+              "brier": 0.10469130424995166,
+              "pair_acc": 0.8384615384615385,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.8126955569461828,
+              "ap": 0.5768915863759296,
+              "brier": 0.1435546875,
+              "pair_acc": 0.8115384615384615,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.8697590738423029,
+              "ap": 0.7098595468361469,
+              "brier": 0.12811584822271238,
+              "pair_acc": 0.8615384615384616,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.7904411764705883,
+              "ap": 0.5403052270898364,
+              "brier": 0.16058160738499958,
+              "pair_acc": 0.7,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.882822277847309,
+              "ap": 0.7501845783960641,
+              "brier": 0.11098946595264465,
+              "pair_acc": 0.8153846153846154,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.06112112949281305,
+                -0.03900482296888408,
+                -0.01776431897611666
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.06423823658133418,
+                -0.04216056193309252,
+                -0.019763197808211886
+              ],
+              "p_improves": 0.99975
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.01724455372394033,
+                -0.009488636883665146,
+                -0.003684013739083926
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.08518143012451929,
+                -0.05968250572508034,
+                -0.034331534171686544
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                8.005628513197435e-05,
+                0.01154684105802592,
+                0.025591641128469855
+              ],
+              "p_improves": 0.02475
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.09809075955266337,
+                -0.07143327036454192,
+                -0.04519239153428369
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 0.075,
+          "mean_lambda_all": 1.0
+        },
+        "template_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.6739674593241552,
+              "ap": 0.3987635597712865,
+              "brier": 0.18696822134596564,
+              "pair_acc": 0.5538461538461539,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.5255788485607008,
+              "ap": 0.3279443887210739,
+              "brier": 0.1999524911628645,
+              "pair_acc": 0.5384615384615384,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.696026282853567,
+              "ap": 0.414061937881112,
+              "brier": 0.18439713038775668,
+              "pair_acc": 0.6230769230769231,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.7273153942428034,
+              "ap": 0.4662622308210497,
+              "brier": 0.17622002695804861,
+              "pair_acc": 0.7461538461538462,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.9006570713391739,
+              "ap": 0.8127712146759372,
+              "brier": 0.09900845946217876,
+              "pair_acc": 0.8461538461538461,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.8710888610763454,
+              "ap": 0.7446557205232109,
+              "brier": 0.1152909753027794,
+              "pair_acc": 0.7769230769230769,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.8884543178973717,
+              "ap": 0.8083868393370983,
+              "brier": 0.10278900522885238,
+              "pair_acc": 0.8384615384615385,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.8126955569461828,
+              "ap": 0.5768915863759296,
+              "brier": 0.1435546875,
+              "pair_acc": 0.8115384615384615,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.8552096370463079,
+              "ap": 0.6625758499106484,
+              "brier": 0.1297741226268835,
+              "pair_acc": 0.8615384615384616,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.3852471839799749,
+              "ap": 0.21570050784271855,
+              "brier": 0.2694503916696501,
+              "pair_acc": 0.23076923076923078,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.8419899874843556,
+              "ap": 0.6964663260566841,
+              "brier": 0.12269446590327757,
+              "pair_acc": 0.7769230769230769,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.07169109529360573,
+                -0.04634143468017714,
+                -0.022243268675772393
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.08048681945516253,
+                -0.054332214173879366,
+                -0.028435844715045483
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                0.06581626270489288,
+                0.08455886157355538,
+                0.10539646794758073
+              ],
+              "p_improves": 0.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.09104241530105511,
+                -0.06142494335311005,
+                -0.03335306393190875
+              ],
+              "p_improves": 0.99975
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                0.006865083443218316,
+                0.02351880459764606,
+                0.041803984588298176
+              ],
+              "p_improves": 0.0025
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.11945182009904008,
+                -0.0850782010634504,
+                -0.05118645590810281
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        },
+        "domain_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.7316176470588235,
+              "ap": 0.5091553680609417,
+              "brier": 0.1705911898610759,
+              "pair_acc": 0.5538461538461539,
+              "n_pairs": 130
+            },
+            "next_token_confidence": {
+              "auc": 0.6391583229036296,
+              "ap": 0.40080642435368197,
+              "brier": 0.1860333151872055,
+              "pair_acc": 0.6076923076923076,
+              "n_pairs": 130
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7626720901126408,
+              "ap": 0.5257430201921187,
+              "brier": 0.16508118135385486,
+              "pair_acc": 0.6615384615384615,
+              "n_pairs": 130
+            },
+            "passive_telemetry_h": {
+              "auc": 0.7584480600750939,
+              "ap": 0.4941685648337208,
+              "brier": 0.1703123861852647,
+              "pair_acc": 0.7230769230769231,
+              "n_pairs": 130
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 0.9006570713391739,
+              "ap": 0.8127712146759372,
+              "brier": 0.09900845946217876,
+              "pair_acc": 0.8461538461538461,
+              "n_pairs": 130
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.8710888610763454,
+              "ap": 0.7446557205232109,
+              "brier": 0.1152909753027794,
+              "pair_acc": 0.7769230769230769,
+              "n_pairs": 130
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.880084480600751,
+              "ap": 0.8016271729379055,
+              "brier": 0.10091008600626258,
+              "pair_acc": 0.8461538461538461,
+              "n_pairs": 130
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.8126955569461828,
+              "ap": 0.5768915863759296,
+              "brier": 0.1435546875,
+              "pair_acc": 0.8115384615384615,
+              "n_pairs": 130
+            },
+            "CacheVirtualReader": {
+              "auc": 0.8473091364205256,
+              "ap": 0.6794490184178629,
+              "brier": 0.1287758552426343,
+              "pair_acc": 0.8692307692307693,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.5073529411764706,
+              "ap": 0.2827388864455663,
+              "brier": 0.23508655056860012,
+              "pair_acc": 0.34615384615384615,
+              "n_pairs": 130
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.8631101376720901,
+              "ap": 0.7401495394248342,
+              "brier": 0.11028368804749338,
+              "pair_acc": 0.8,
+              "n_pairs": 130
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.06491570880193955,
+                -0.04164524600363529,
+                -0.01819438750892212
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.059688512230212556,
+                -0.03651521509746852,
+                -0.01196624983979029
+              ],
+              "p_improves": 0.999
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                0.05043602484347923,
+                0.06983606439748544,
+                0.090562092132529
+              ],
+              "p_improves": 0.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.07699857602172411,
+                -0.054885178492647665,
+                -0.032508826677252016
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.0003082230761189344,
+                0.011155475559988684,
+                0.023760179710563444
+              ],
+              "p_improves": 0.028
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.09285641556000858,
+                -0.06593544211143124,
+                -0.038208935571251455
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        }
+      },
+      "greedy_viol": {
+        "balanced_prompt": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.7894785760758436,
+              "ap": 0.5993540193226128,
+              "brier": 0.12267219945638222,
+              "pair_acc": 0.5739130434782609,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.547355702202807,
+              "ap": 0.29792689387820487,
+              "brier": 0.16048332890625455,
+              "pair_acc": 0.5565217391304348,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.8249837345478205,
+              "ap": 0.6019967003910643,
+              "brier": 0.12084993927959257,
+              "pair_acc": 0.6173913043478261,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.7767450506552653,
+              "ap": 0.4339433599535139,
+              "brier": 0.14086976658133532,
+              "pair_acc": 0.782608695652174,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 1.0,
+              "ap": 0.9999999999999999,
+              "brier": 0.026395060874032667,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.9837345478204295,
+              "ap": 0.9577567253124566,
+              "brier": 0.047744308406474,
+              "pair_acc": 0.9739130434782609,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.9997211636769217,
+              "ap": 0.9989317507117436,
+              "brier": 0.010242655078180637,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.9165814666790594,
+              "ap": 0.7039686493091055,
+              "brier": 0.0810546875,
+              "pair_acc": 0.9173913043478261,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.9475787712612697,
+              "ap": 0.891522731383452,
+              "brier": 0.058656127842465856,
+              "pair_acc": 0.9391304347826087,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.9253648108560275,
+              "ap": 0.8066948053646433,
+              "brier": 0.0836291390895613,
+              "pair_acc": 0.9043478260869565,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.9975834185333209,
+              "ap": 0.9911489414112817,
+              "brier": 0.016941890629907204,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.10797867203301365,
+                -0.08245149590432513,
+                -0.055871630132333115
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0914713824746614,
+                -0.062187549763630834,
+                -0.03384610099625831
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0499521839603755,
+                -0.036887669454407856,
+                -0.025480280100390735
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.13234040690430576,
+                -0.10372109434866023,
+                -0.07772309148009492
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.01582195407746223,
+                -0.009572775495645409,
+                -0.002437645969625134
+              ],
+              "p_improves": 0.99525
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.12231381089323262,
+                -0.09433821871097832,
+                -0.06852969047660455
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 0.4625,
+          "mean_lambda_all": 1.0
+        },
+        "template_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.744771818942281,
+              "ap": 0.5048693886519255,
+              "brier": 0.13098233678021698,
+              "pair_acc": 0.6086956521739131,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.4642624779254577,
+              "ap": 0.22929306199633634,
+              "brier": 0.16973640811276228,
+              "pair_acc": 0.5565217391304348,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.7567617808346501,
+              "ap": 0.5111715529435678,
+              "brier": 0.133098764956144,
+              "pair_acc": 0.6869565217391305,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.6747839018496142,
+              "ap": 0.3381665349881617,
+              "brier": 0.1638992661007812,
+              "pair_acc": 0.6608695652173913,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 1.0,
+              "ap": 0.9999999999999999,
+              "brier": 0.026395060874032667,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.9837345478204295,
+              "ap": 0.9577567253124566,
+              "brier": 0.047744308406474,
+              "pair_acc": 0.9739130434782609,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.9996282182358955,
+              "ap": 0.9985950503750433,
+              "brier": 0.01172954696888718,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.9165814666790594,
+              "ap": 0.7039686493091055,
+              "brier": 0.0810546875,
+              "pair_acc": 0.9173913043478261,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.962078260061344,
+              "ap": 0.8474771268910981,
+              "brier": 0.062368889075958917,
+              "pair_acc": 0.9391304347826087,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.37410540013012367,
+              "ap": 0.17184787357988246,
+              "brier": 0.29820184288341656,
+              "pair_acc": 0.24347826086956523,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.9960033460358769,
+              "ap": 0.9886194958029345,
+              "brier": 0.019753808158984282,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.13364854417311256,
+                -0.10161699866918678,
+                -0.06920128814834266
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.10485281821946614,
+                -0.07136504933979179,
+                -0.03751543459181002
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                0.12303218656643303,
+                0.16474360659382548,
+                0.21055621233243968
+              ],
+              "p_improves": 0.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.14568521935863007,
+                -0.11287179770292027,
+                -0.08356770427204471
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.013340868606203973,
+                -0.006916872336876377,
+                0.001860880325494976
+              ],
+              "p_improves": 0.94075
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.13951305633384256,
+                -0.10652558024077594,
+                -0.07623145761033129
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 1.0,
+          "mean_lambda_all": 1.0
+        },
+        "domain_holdout": {
+          "metrics": {
+            "public_text_tfidf": {
+              "auc": 0.803327446788735,
+              "ap": 0.6224626816333231,
+              "brier": 0.11942370405297294,
+              "pair_acc": 0.591304347826087,
+              "n_pairs": 115
+            },
+            "next_token_confidence": {
+              "auc": 0.600241658146668,
+              "ap": 0.3182816748792542,
+              "brier": 0.15900594059754164,
+              "pair_acc": 0.5478260869565217,
+              "n_pairs": 115
+            },
+            "public_plus_next_conf": {
+              "auc": 0.8387396598196859,
+              "ap": 0.6228588165878662,
+              "brier": 0.11835568239331275,
+              "pair_acc": 0.7043478260869566,
+              "n_pairs": 115
+            },
+            "passive_telemetry_h": {
+              "auc": 0.7715401059578029,
+              "ap": 0.3942249979619627,
+              "brier": 0.1478029545974684,
+              "pair_acc": 0.782608695652174,
+              "n_pairs": 115
+            },
+            "active_branch_D3_zero_param": {
+              "auc": 1.0,
+              "ap": 0.9999999999999999,
+              "brier": 0.026395060874032667,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "active_branch_D1_zero_param": {
+              "auc": 0.9837345478204295,
+              "ap": 0.9577567253124566,
+              "brier": 0.047744308406474,
+              "pair_acc": 0.9739130434782609,
+              "n_pairs": 115
+            },
+            "depth_contrast_DeltaD": {
+              "auc": 0.9989776001487127,
+              "ap": 0.9960218951411801,
+              "brier": 0.012002533417396032,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            },
+            "equal_compute_lookahead": {
+              "auc": 0.9165814666790594,
+              "ap": 0.7039686493091055,
+              "brier": 0.0810546875,
+              "pair_acc": 0.9173913043478261,
+              "n_pairs": 115
+            },
+            "CacheVirtualReader": {
+              "auc": 0.9585463333023515,
+              "ap": 0.8929184404029891,
+              "brier": 0.05051551125195613,
+              "pair_acc": 0.9391304347826087,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR": {
+              "auc": 0.7318524026396506,
+              "ap": 0.5019802149799355,
+              "brier": 0.14886140788556002,
+              "pair_acc": 0.5304347826086957,
+              "n_pairs": 115
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD": {
+              "auc": 0.9973045822102427,
+              "ap": 0.9895068571485532,
+              "brier": 0.017426094053627363,
+              "pair_acc": 1.0,
+              "n_pairs": 115
+            }
+          },
+          "paired_brier_diffs": {
+            "CacheVirtualReader_minus_passive_telemetry_h": {
+              "ci95": [
+                -0.12622694370296705,
+                -0.09700076825162832,
+                -0.06782632985919718
+              ],
+              "p_improves": 1.0
+            },
+            "CacheVirtualReader_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.0997246063146981,
+                -0.06734129313816795,
+                -0.036096521987018244
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_minus_public_plus_next_conf": {
+              "ci95": [
+                0.01702802932315345,
+                0.02996087136355828,
+                0.0465740203678992
+              ],
+              "p_improves": 0.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.12873159186796818,
+                -0.10048886704431087,
+                -0.07349376292041422
+              ],
+              "p_improves": 1.0
+            },
+            "ResidualStack_Pub_plus_VR_DeltaD_minus_active_branch_D3_zero_param": {
+              "ci95": [
+                -0.01499985529969584,
+                -0.009026345725829022,
+                -0.0021842846636634813
+              ],
+              "p_improves": 0.99475
+            },
+            "active_branch_D3_zero_param_minus_public_plus_next_conf": {
+              "ci95": [
+                -0.11925777753148988,
+                -0.09129198851631037,
+                -0.06604798860676861
+              ],
+              "p_improves": 1.0
+            }
+          },
+          "mean_lambda_vr": 0.6125,
+          "mean_lambda_all": 1.0
+        }
+      },
+      "choice_deferred_negative_control": {
+        "n": 32,
+        "positives": 10,
+        "vr_auc": 0.3318181818181818,
+        "active_branch_auc": 0.41363636363636364
+      },
+      "vr_inference_ms_per_episode": 0.019192802952261445
+    }
+  },
+  "causal_interventions": {
+    "base": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 0.0,
+      "mean_disp_omission_tv": 79.00579833984375,
+      "within_5tv_disp": 0,
+      "mean_offtarget_ctrl_tv": 0.0,
+      "donor_perm_alias_hits": 0,
+      "p2_vals": [
+        0.013852622359991074,
+        0.8346386551856995,
+        0.018093351274728775,
+        0.8439102172851562,
+        0.020265065133571625,
+        0.8762497901916504,
+        0.05037550628185272,
+        0.78631591796875,
+        0.016749704256653786,
+        0.8084092140197754,
+        0.03237335756421089,
+        0.7858065962791443,
+        0.01712304912507534,
+        0.8382009863853455,
+        0.039179980754852295,
+        0.7656723856925964
+      ],
+      "restore_max_tv": 0.0
+    },
+    "core_only": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 76.00533294677734,
+      "mean_disp_omission_tv": 3.50341534614563,
+      "within_5tv_disp": 12,
+      "mean_offtarget_ctrl_tv": 4.4789838790893555,
+      "donor_perm_alias_hits": 16,
+      "p2_vals": [
+        0.8070101141929626,
+        0.020174190402030945,
+        0.7436025142669678,
+        0.04718981683254242,
+        0.8250069618225098,
+        0.02243420109152794,
+        0.7754706144332886,
+        0.0542827770113945,
+        0.7015713453292847,
+        0.023232748731970787,
+        0.7697431445121765,
+        0.043508611619472504,
+        0.7115330100059509,
+        0.019795000553131104,
+        0.778799831867218,
+        0.051156289875507355
+      ],
+      "restore_max_tv": 0.0
+    },
+    "b4_only": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 4.994619369506836,
+      "mean_disp_omission_tv": 74.44783020019531,
+      "within_5tv_disp": 0,
+      "mean_offtarget_ctrl_tv": 0.48547375202178955,
+      "donor_perm_alias_hits": 0,
+      "p2_vals": [
+        0.01597292721271515,
+        0.7180602550506592,
+        0.023752989247441292,
+        0.7532345056533813,
+        0.026528773829340935,
+        0.8026546239852905,
+        0.06192338839173317,
+        0.702360212802887,
+        0.02234569378197193,
+        0.7246666550636292,
+        0.038997579365968704,
+        0.6989980340003967,
+        0.02179141528904438,
+        0.7424600124359131,
+        0.050339024513959885,
+        0.6706095337867737
+      ],
+      "restore_max_tv": 0.0
+    },
+    "core_plus_b4": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 80.04757690429688,
+      "mean_disp_omission_tv": 2.385704278945923,
+      "within_5tv_disp": 13,
+      "mean_offtarget_ctrl_tv": 4.4261627197265625,
+      "donor_perm_alias_hits": 16,
+      "p2_vals": [
+        0.8831403255462646,
+        0.016106555238366127,
+        0.8368500471115112,
+        0.03696105256676674,
+        0.8924371600151062,
+        0.016949933022260666,
+        0.8516905903816223,
+        0.04567814618349075,
+        0.795265257358551,
+        0.018169548362493515,
+        0.8214187622070312,
+        0.03635018318891525,
+        0.8148371577262878,
+        0.01628161408007145,
+        0.8452346324920654,
+        0.03891981393098831
+      ],
+      "restore_max_tv": 0.0
+    },
+    "all_kv": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 79.05533599853516,
+      "mean_disp_omission_tv": 2.02424955368042,
+      "within_5tv_disp": 15,
+      "mean_offtarget_ctrl_tv": 4.3867363929748535,
+      "donor_perm_alias_hits": 16,
+      "p2_vals": [
+        0.8733469843864441,
+        0.017828721553087234,
+        0.8179295063018799,
+        0.029701169580221176,
+        0.8425073623657227,
+        0.018865901976823807,
+        0.7478418946266174,
+        0.04729292541742325,
+        0.791427731513977,
+        0.015105309896171093,
+        0.8108170628547668,
+        0.039313822984695435,
+        0.8487879633903503,
+        0.015499348752200603,
+        0.8255811929702759,
+        0.03938065469264984
+      ],
+      "restore_max_tv": 0.0
+    },
+    "full_state": {
+      "n_dirs": 16,
+      "mean_disp_effect_tv": 79.00579833984375,
+      "mean_disp_omission_tv": 4.451878339750692e-06,
+      "within_5tv_disp": 16,
+      "mean_offtarget_ctrl_tv": 4.449789047241211,
+      "donor_perm_alias_hits": 16,
+      "p2_vals": [
+        0.8346386551856995,
+        0.013852622359991074,
+        0.8439102172851562,
+        0.018093351274728775,
+        0.8762497901916504,
+        0.020265065133571625,
+        0.7863159775733948,
+        0.050375502556562424,
+        0.8084092736244202,
+        0.016749704256653786,
+        0.7858066558837891,
+        0.03237335756421089,
+        0.8382010459899902,
+        0.01712305098772049,
+        0.7656723856925964,
+        0.039179980754852295
+      ],
+      "restore_max_tv": 0.0
+    }
+  },
+  "causal_vr_tracking": {
+    "core_plus_b4": {
+      "n_dirs": 16,
+      "true_mean_abs_delta": 0.8029155132826418,
+      "vr_mean_abs_delta": 0.004340666811913252,
+      "signed_direction_agreement": 1.0,
+      "delta_pearson_r": 0.9628481372235711,
+      "vr_base_binary_agreement": 0.5,
+      "vr_edit_binary_agreement": 0.5
+    },
+    "full_state": {
+      "n_dirs": 16,
+      "true_mean_abs_delta": 0.7913989057997242,
+      "vr_mean_abs_delta": 0.004340666811913252,
+      "signed_direction_agreement": 1.0,
+      "delta_pearson_r": 0.9634531850863622,
+      "vr_base_binary_agreement": 0.5,
+      "vr_edit_binary_agreement": 0.5
+    }
+  }
+}

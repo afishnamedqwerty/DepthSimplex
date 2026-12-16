@@ -1,0 +1,68 @@
+{
+  "through_eos": {
+    "rollouts": 12,
+    "tokens": 268,
+    "flips": 40,
+    "scores": {
+      "mixed": {
+        "auc": 0.5491228070175439,
+        "hits": 12,
+        "selections": 48
+      },
+      "negative": {
+        "auc": 0.49780701754385964,
+        "hits": 4,
+        "selections": 48
+      },
+      "position": {
+        "auc": 0.4855263157894737,
+        "hits": 15,
+        "selections": 48
+      }
+    }
+  },
+  "exclude_mismatched_positions": {
+    "rollouts": 12,
+    "tokens": 265,
+    "flips": 37,
+    "scores": {
+      "mixed": {
+        "auc": 0.5753911806543386,
+        "hits": 12,
+        "selections": 48
+      },
+      "negative": {
+        "auc": 0.5177809388335703,
+        "hits": 4,
+        "selections": 48
+      },
+      "position": {
+        "auc": 0.48755334281650065,
+        "hits": 15,
+        "selections": 48
+      }
+    }
+  },
+  "exclude_mismatched_rollouts": {
+    "rollouts": 10,
+    "tokens": 220,
+    "flips": 28,
+    "scores": {
+      "mixed": {
+        "auc": 0.6209077380952381,
+        "hits": 10,
+        "selections": 40
+      },
+      "negative": {
+        "auc": 0.5727306547619048,
+        "hits": 3,
+        "selections": 40
+      },
+      "position": {
+        "auc": 0.4992559523809524,
+        "hits": 12,
+        "selections": 40
+      }
+    }
+  }
+}

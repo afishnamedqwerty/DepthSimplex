@@ -61,6 +61,7 @@ def _synthetic_record(depth: int, seed: int, shift: float = 0.0, with_coda: bool
         )
         rec["coda_vocab_flip_pass"] = depth if shift < 0 else 1
         probs = np.array([[0.8, 0.15, 0.05] if shift >= 0 else [0.1, 0.2, 0.7]] * depth, dtype=np.float32)
+        rec["candidate_ids"] = [10,11,12]
         rec["coda_cand_probs"] = torch.tensor(probs)
         rec["coda_cand_flip_pass"] = depth if shift < 0 else 1
     return rec

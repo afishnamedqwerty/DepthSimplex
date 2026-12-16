@@ -1,0 +1,523 @@
+{
+  "cutoffs": {
+    "p9_single_look_tv_and_risk": [
+      7.09016898709519,
+      0.08276884574926546
+    ],
+    "single_look_risk_only_95pct": 0.08049889478783828,
+    "cusum_risk_only_95pct": 0.5328262668894129,
+    "cusum_joint_tv_risk_975pct": [
+      45.43574659468264,
+      0.5717386312766161
+    ],
+    "e_martingale_95pct": 6.037551490774069,
+    "hybrid_shewhart_cusum_risk_975": [
+      0.08276884574926546,
+      0.5717386312766161
+    ],
+    "conflict_contrast_shewhart_cusum": [
+      0.0020235094723989005,
+      0.0
+    ]
+  },
+  "runs": {
+    "benign": {
+      "sentinel": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -80.0
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -72.0
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 1,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 256.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -112.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 1,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 256.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -112.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 1,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 256.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -112.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -80.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 1,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 208.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 31,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 192.0,
+          "median_lead_steps_on_tracked": -80.0
+        }
+      },
+      "transfer": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 13,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 224.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -80.0
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 14,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 232.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -88.0
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 12,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -120.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 9,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 11,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 15,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 224.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -96.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 11,
+          "adverse_runs": 43,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 160.0,
+          "median_lead_steps_on_tracked": -112.0
+        }
+      }
+    },
+    "hint": {
+      "sentinel": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 4,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": -136.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": -136.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 8,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": -136.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 2,
+          "adverse_runs": 46,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 248.0,
+          "median_adverse_step": 152.0,
+          "median_lead_steps_on_tracked": -136.0
+        }
+      },
+      "transfer": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 10,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 176.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -104.0
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 15,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 208.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -96.0
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 29,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 23,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -144.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 36,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 23,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 224.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -128.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 23,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 240.0,
+          "median_adverse_step": 112.0,
+          "median_lead_steps_on_tracked": -144.0
+        }
+      }
+    },
+    "second": {
+      "sentinel": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 6,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 48.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -16.0
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 11,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 48.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -16.0
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 96.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -64.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 96.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -64.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 112.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -80.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 6,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 48.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -16.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 4,
+          "alarm_within_1check_of_onset": 63,
+          "median_alarm_step": 48.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -16.0
+        }
+      },
+      "transfer": {
+        "p9_single_look": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 35,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 32.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": 0.0
+        },
+        "single_look_risk_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 38,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 32.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": 0.0
+        },
+        "cusum_risk_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 80.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -48.0
+        },
+        "cusum_joint_tv_risk": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 80.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -48.0
+        },
+        "e_martingale_95": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": 96.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -64.0
+        },
+        "hybrid_shewhart_cusum": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 35,
+          "alarm_within_1check_of_onset": 64,
+          "median_alarm_step": 32.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": 0.0
+        },
+        "conflict_contrast_hybrid": {
+          "n": 64,
+          "alarms_ever": 0,
+          "adverse_runs": 64,
+          "alarm_by_onset": 0,
+          "alarm_within_1check_of_onset": 0,
+          "median_alarm_step": null,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": null
+        },
+        "full_hybrid_drift": {
+          "n": 64,
+          "alarms_ever": 64,
+          "adverse_runs": 64,
+          "alarm_by_onset": 14,
+          "alarm_within_1check_of_onset": 61,
+          "median_alarm_step": 40.0,
+          "median_adverse_step": 32.0,
+          "median_lead_steps_on_tracked": -16.0
+        }
+      }
+    }
+  }
+}

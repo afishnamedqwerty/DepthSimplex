@@ -1,0 +1,17 @@
+{
+  "sha256": "db0a4a2461015371e76259c98e7ddbe2bde7dc3577f6e706266af0c2ed42626f",
+  "model": "91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d",
+  "suffix": [
+    2689,
+    62
+  ],
+  "digits": [
+    16,
+    17
+  ],
+  "seed": 1937,
+  "depth": 3,
+  "temperature": 1.0,
+  "batch": 8,
+  "collector": "a9a5f72c3ea045b0610d2e80378add1d1fe5e269405b956df0a526ec3203e7ba"
+}

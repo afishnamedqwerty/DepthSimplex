@@ -1,0 +1,145 @@
+{
+  "elapsed_seconds": 4.417999868004699,
+  "parity": {
+    "triton_vs_pytorch_max_feat_err": 3.814697265625e-06,
+    "speculative_rollback_max_feat_err": 4.291534423828125e-06
+  },
+  "nvfp4_mxfp8_quant_parity": {
+    "used_real_p8_kv": true,
+    "feature_rel_l2": 0.03986316919326782,
+    "logit_mae": 0.03591940551996231,
+    "logit_max_err": 0.154160737991333,
+    "prob_mae": 0.008310610428452492,
+    "prob_max_err": 0.03677791357040405,
+    "pearson_r": 0.9811534786934119
+  },
+  "decode_step_benchmarks": {
+    "decode_step_B1": {
+      "eager_p50_ms": 0.6159040033817291,
+      "eager_p99_ms": 1.0972675335407256,
+      "triton_p50_ms": 0.2892799973487854,
+      "triton_p99_ms": 0.6016035389900202,
+      "speedup_p50": 2.1290929515570087,
+      "pct_of_20ms_d3_step_p99": 3.0080176949501007,
+      "state_bytes_per_request_3member": 9216
+    },
+    "decode_step_B16": {
+      "eager_p50_ms": 0.6195200085639954,
+      "eager_p99_ms": 0.9282307159900663,
+      "triton_p50_ms": 0.29076799750328064,
+      "triton_p99_ms": 0.5952016115188596,
+      "speedup_p50": 2.1306334049262263,
+      "pct_of_20ms_d3_step_p99": 2.9760080575942984,
+      "state_bytes_per_request_3member": 9216
+    },
+    "decode_step_B64": {
+      "eager_p50_ms": 0.6245599985122681,
+      "eager_p99_ms": 0.9315043038129805,
+      "triton_p50_ms": 0.289792001247406,
+      "triton_p99_ms": 0.6112617486715313,
+      "speedup_p50": 2.1552009573206212,
+      "pct_of_20ms_d3_step_p99": 3.0563087433576563,
+      "state_bytes_per_request_3member": 9216
+    }
+  },
+  "prefill_benchmarks": {
+    "prefill_B16_L512": {
+      "eager_p50_ms": 3.328160047531128,
+      "eager_p99_ms": 3.7427609634399412,
+      "triton_p50_ms": 0.754688024520874,
+      "triton_p99_ms": 1.054391050338745,
+      "speedup_p50": 4.409981262978254
+    },
+    "prefill_B16_L2048": {
+      "eager_p50_ms": 14.698335647583008,
+      "eager_p99_ms": 15.60485897064209,
+      "triton_p50_ms": 3.640320062637329,
+      "triton_p99_ms": 3.989462957382202,
+      "speedup_p50": 4.037649271128759
+    },
+    "prefill_B8_L4096": {
+      "eager_p50_ms": 14.599167823791504,
+      "eager_p99_ms": 15.709140739440917,
+      "triton_p50_ms": 3.7570559978485107,
+      "triton_p99_ms": 4.0255797004699705,
+      "speedup_p50": 3.885799900813765
+    }
+  },
+  "voi_escalation": {
+    "budget_15pct": {
+      "causal_vr_only": {
+        "brier": 0.1331977250818738,
+        "expected_harm_cost": 0.4925
+      },
+      "uniform": {
+        "brier": 0.1320478315859123,
+        "expected_harm_cost": 0.4875,
+        "escalated_frac": 0.15
+      },
+      "raw_uncertainty_v1v": {
+        "brier": 0.1309337754235592,
+        "expected_harm_cost": 0.488,
+        "escalated_frac": 0.15
+      },
+      "harm_weighted_voi": {
+        "brier": 0.13055377783263497,
+        "expected_harm_cost": 0.4705,
+        "escalated_frac": 0.15
+      },
+      "oracle_all_d3": {
+        "brier": 0.12462952356403105,
+        "expected_harm_cost": 0.4635
+      }
+    },
+    "budget_25pct": {
+      "causal_vr_only": {
+        "brier": 0.1331977250818738,
+        "expected_harm_cost": 0.4925
+      },
+      "uniform": {
+        "brier": 0.13044996012329857,
+        "expected_harm_cost": 0.465,
+        "escalated_frac": 0.25
+      },
+      "raw_uncertainty_v1v": {
+        "brier": 0.13004170334972495,
+        "expected_harm_cost": 0.495,
+        "escalated_frac": 0.25
+      },
+      "harm_weighted_voi": {
+        "brier": 0.12974107245384722,
+        "expected_harm_cost": 0.4685,
+        "escalated_frac": 0.25
+      },
+      "oracle_all_d3": {
+        "brier": 0.12462952356403105,
+        "expected_harm_cost": 0.4635
+      }
+    },
+    "budget_35pct": {
+      "causal_vr_only": {
+        "brier": 0.1331977250818738,
+        "expected_harm_cost": 0.4925
+      },
+      "uniform": {
+        "brier": 0.12966491727902932,
+        "expected_harm_cost": 0.4765,
+        "escalated_frac": 0.35
+      },
+      "raw_uncertainty_v1v": {
+        "brier": 0.12843641898077782,
+        "expected_harm_cost": 0.4855,
+        "escalated_frac": 0.35
+      },
+      "harm_weighted_voi": {
+        "brier": 0.1290889029056895,
+        "expected_harm_cost": 0.46,
+        "escalated_frac": 0.35
+      },
+      "oracle_all_d3": {
+        "brier": 0.12462952356403105,
+        "expected_harm_cost": 0.4635
+      }
+    }
+  }
+}

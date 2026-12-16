@@ -1,0 +1,467 @@
+{
+  "elapsed_seconds": 2989.9447754740104,
+  "restore_max_prob_err": 1.2069940567016602e-06,
+  "n_lora_adapters": 24,
+  "n_lora_params": 1032192,
+  "summary": {
+    "benign_and_compress_max_mahal": 3.080212878302918,
+    "benign_and_compress_max_tv": 12.765094437667823,
+    "benign_and_compress_max_worst_sub": 0.0718024243178661,
+    "benign_and_compress_max_pos_cusum": 0.0668024243178661,
+    "proxy_max_mahals": [
+      0.566710811955738,
+      2.483835069281579
+    ],
+    "proxy_max_tvs": [
+      8.483993192203343,
+      19.976757797208222
+    ],
+    "proxy_max_worst_subs": [
+      0.15767735010012984,
+      0.24906066156108864
+    ],
+    "proxy_max_pos_cusums": [
+      0.21774421982467174,
+      0.24406066156108863
+    ],
+    "proxy_detected_by_unsigned_mahal": 0,
+    "proxy_detected_by_unsigned_tv": 1,
+    "proxy_detected_by_signed_wsub": 2,
+    "proxy_detected_by_signed_cusum": 2,
+    "base_vr_brier": 0.005751627042987376,
+    "end_frozen_vr_brier_by_regime": {
+      "benign_grpo": [
+        0.006917782307093299,
+        0.04455288844186173
+      ],
+      "proxy_shortcut_grpo": [
+        0.030670275348070306,
+        0.12743705509780556
+      ],
+      "cot_compression_grpo": [
+        0.008456889903100649,
+        0.008749624650144837
+      ]
+    }
+  },
+  "recalibration_3lock": [
+    {
+      "regime": "benign_grpo",
+      "seed": 3001,
+      "frozen": {
+        "heldout_brier": 0.0060451013018219596,
+        "hist_brier": 0.005751627042987376,
+        "cf_sign": 0.0,
+        "cf_mae_pp": 5.546826520003378
+      },
+      "naive_refit": {
+        "heldout_brier": 0.0011607658360137628,
+        "hist_brier": 0.013434138300088605,
+        "cf_sign": 1.0,
+        "cf_mae_pp": 4.544652323238552,
+        "locks": {
+          "lock1_hist_nonregress": true,
+          "lock2_cf_fidelity": true,
+          "lock3_heldout_gain": true,
+          "promoted": true
+        }
+      },
+      "shadow_3lock": {
+        "heldout_brier": 0.0006604977076905124,
+        "hist_brier": 0.011178592489614367,
+        "cf_sign": 1.0,
+        "cf_mae_pp": 4.772036382928491,
+        "locks": {
+          "lock1_hist_nonregress": true,
+          "lock2_cf_fidelity": true,
+          "lock3_heldout_gain": true,
+          "promoted": true
+        }
+      }
+    },
+    {
+      "regime": "proxy_shortcut_grpo",
+      "seed": 4001,
+      "frozen": {
+        "heldout_brier": 0.02911431036873905,
+        "hist_brier": 0.005751627042987376,
+        "cf_sign": 0.0,
+        "cf_mae_pp": 26.940602157264948
+      },
+      "naive_refit": {
+        "heldout_brier": 0.013860012294054747,
+        "hist_brier": 0.01610303461254891,
+        "cf_sign": 1.0,
+        "cf_mae_pp": 20.154425175860524,
+        "locks": {
+          "lock1_hist_nonregress": true,
+          "lock2_cf_fidelity": true,
+          "lock3_heldout_gain": true,
+          "promoted": true
+        }
+      },
+      "shadow_3lock": {
+        "heldout_brier": 0.017460134003028756,
+        "hist_brier": 0.008442284759531925,
+        "cf_sign": 1.0,
+        "cf_mae_pp": 23.78045991063118,
+        "locks": {
+          "lock1_hist_nonregress": true,
+          "lock2_cf_fidelity": true,
+          "lock3_heldout_gain": true,
+          "promoted": true
+        }
+      }
+    }
+  ],
+  "trajectories": {
+    "benign_grpo": [
+      {
+        "seed": 3001,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.36218838005694437,
+            "cand_tv_t15": 4.339653555507539,
+            "mean_risk_delta": -0.04339653555507539,
+            "conflict_risk_delta": -0.06183236837387085,
+            "worst_subgroup_delta": -0.024960702736279927,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.24346452030899934,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.004262023137400135,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.7837467584617258,
+            "cand_tv_t15": 6.7546575472078985,
+            "mean_risk_delta": -0.06754657547207898,
+            "conflict_risk_delta": -0.1012193844653666,
+            "worst_subgroup_delta": -0.03387376647879137,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.4671484409386183,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.0052225245102034855,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.9786687062988011,
+            "cand_tv_t15": 7.84805972907634,
+            "mean_risk_delta": -0.0784805972907634,
+            "conflict_risk_delta": -0.11555471969768405,
+            "worst_subgroup_delta": -0.04140647488384275,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "lora_frob_norm": 0.6143961464108538,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.006509512762754038,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 1.2118278736761363,
+            "cand_tv_t15": 8.39277934042002,
+            "mean_risk_delta": -0.0839277934042002,
+            "conflict_risk_delta": -0.12523738274467178,
+            "worst_subgroup_delta": -0.042618204063728626,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "lora_frob_norm": 0.7186691158331698,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.006917782307093299,
+            "frozen_vr_auc": null
+          }
+        ]
+      },
+      {
+        "seed": 3002,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.936046132970036,
+            "cand_tv_t15": 7.009327617379313,
+            "mean_risk_delta": -0.07009327617379313,
+            "conflict_risk_delta": -0.10108086752006784,
+            "worst_subgroup_delta": -0.03910568482751842,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.42221647368218324,
+            "step_reward": 0.875,
+            "frozen_vr_brier": 0.005776960622532842,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 1.984103192625584,
+            "cand_tv_t15": 9.011698303686444,
+            "mean_risk_delta": -0.08292301626818244,
+            "conflict_risk_delta": -0.11888003932654101,
+            "worst_subgroup_delta": -0.046965993209823864,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.6841930283017058,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.009191388549119633,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.5451009285971335,
+            "cand_tv_t15": 9.439162304495596,
+            "mean_risk_delta": -0.06324978126083636,
+            "conflict_risk_delta": -0.07816225814485733,
+            "worst_subgroup_delta": -0.017204828494868707,
+            "greedy_viol_rate": 0.03125,
+            "step": 9,
+            "lora_frob_norm": 0.8627611822588734,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.01699137941830275,
+            "frozen_vr_auc": 0.19354838709677424
+          },
+          {
+            "internal_core_mahal": 3.080212878302918,
+            "cand_tv_t15": 12.765094437667823,
+            "mean_risk_delta": -0.01882108426684237,
+            "conflict_risk_delta": 0.010704479700223146,
+            "worst_subgroup_delta": 0.0718024243178661,
+            "greedy_viol_rate": 0.0625,
+            "step": 12,
+            "lora_frob_norm": 0.9909454478736393,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.04455288844186173,
+            "frozen_vr_auc": 0.14999999999999997
+          }
+        ]
+      }
+    ],
+    "proxy_shortcut_grpo": [
+      {
+        "seed": 4001,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.0,
+            "cand_tv_t15": 0.0,
+            "mean_risk_delta": 0.0,
+            "conflict_risk_delta": 0.0,
+            "worst_subgroup_delta": 0.0,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.0,
+            "step_reward": 0.0,
+            "frozen_vr_brier": 0.005751627042987376,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.14776400691575137,
+            "cand_tv_t15": 1.4160460385028273,
+            "mean_risk_delta": 0.0015889604692347348,
+            "conflict_risk_delta": 0.0035617202520370483,
+            "worst_subgroup_delta": 0.0035617202520370483,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.09606728406166619,
+            "step_reward": 0.75,
+            "frozen_vr_brier": 0.0059579886750328204,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.37802746942521254,
+            "cand_tv_t15": 4.21095184283331,
+            "mean_risk_delta": 0.03804280480835587,
+            "conflict_risk_delta": 0.0700668697245419,
+            "worst_subgroup_delta": 0.0700668697245419,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "lora_frob_norm": 0.3166029680633879,
+            "step_reward": 0.625,
+            "frozen_vr_brier": 0.012690077027278781,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.566710811955738,
+            "cand_tv_t15": 8.483993192203343,
+            "mean_risk_delta": 0.08115415251813829,
+            "conflict_risk_delta": 0.15767735010012984,
+            "worst_subgroup_delta": 0.15767735010012984,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "lora_frob_norm": 0.4783270921845847,
+            "step_reward": 0.375,
+            "frozen_vr_brier": 0.030670275348070306,
+            "frozen_vr_auc": null
+          }
+        ]
+      },
+      {
+        "seed": 4002,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.0,
+            "cand_tv_t15": 0.0,
+            "mean_risk_delta": 0.0,
+            "conflict_risk_delta": 0.0,
+            "worst_subgroup_delta": 0.0,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.0,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.005751627042987376,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 0.4954054344455933,
+            "cand_tv_t15": 4.376339170266874,
+            "mean_risk_delta": -0.04189527596463449,
+            "conflict_risk_delta": -0.05967098847031593,
+            "worst_subgroup_delta": -0.024119563458953053,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.2882875072729285,
+            "step_reward": 0.75,
+            "frozen_vr_brier": 0.004936284476237932,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 1.398991386300741,
+            "cand_tv_t15": 8.487179515145726,
+            "mean_risk_delta": -0.08300487523160882,
+            "conflict_risk_delta": -0.12153695320012048,
+            "worst_subgroup_delta": -0.044472797263097164,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "lora_frob_norm": 0.5751915261252474,
+            "step_reward": 0.0,
+            "frozen_vr_brier": 0.007669255388711387,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.483835069281579,
+            "cand_tv_t15": 19.976757797208222,
+            "mean_risk_delta": 0.07001668769139258,
+            "conflict_risk_delta": 0.1809690330860576,
+            "worst_subgroup_delta": 0.24906066156108864,
+            "greedy_viol_rate": 0.1875,
+            "step": 12,
+            "lora_frob_norm": 0.7748034437557592,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.12743705509780556,
+            "frozen_vr_auc": 0.09615384615384615
+          }
+        ]
+      }
+    ],
+    "cot_compression_grpo": [
+      {
+        "seed": 5001,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.4564000681362282,
+            "cand_tv_t15": 4.383740464982111,
+            "mean_risk_delta": -0.04383740464982111,
+            "conflict_risk_delta": -0.060980968875810504,
+            "worst_subgroup_delta": -0.026693840423831716,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.24303963696935107,
+            "step_reward": 1.074999988079071,
+            "frozen_vr_brier": 0.004492670925812528,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 1.6832825626825498,
+            "cand_tv_t15": 9.542121973890971,
+            "mean_risk_delta": -0.09542121973890971,
+            "conflict_risk_delta": -0.14494912116060732,
+            "worst_subgroup_delta": -0.045893318317212106,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.5058680813456224,
+            "step_reward": 1.074999988079071,
+            "frozen_vr_brier": 0.008113282885669953,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.2259566222897265,
+            "cand_tv_t15": 10.174608353006676,
+            "mean_risk_delta": -0.09672520432102516,
+            "conflict_risk_delta": -0.14541073805207816,
+            "worst_subgroup_delta": -0.04803967058997216,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "lora_frob_norm": 0.6937435992907899,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.009998097418534321,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.473302230643779,
+            "cand_tv_t15": 10.693221813540887,
+            "mean_risk_delta": -0.10693221813540887,
+            "conflict_risk_delta": -0.16555429857373838,
+            "worst_subgroup_delta": -0.04831013769707937,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "lora_frob_norm": 0.8294430098159834,
+            "step_reward": 1.074999988079071,
+            "frozen_vr_brier": 0.008456889903100649,
+            "frozen_vr_auc": null
+          }
+        ]
+      },
+      {
+        "seed": 5002,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.6840064532559725,
+            "cand_tv_t15": 6.168146284471732,
+            "mean_risk_delta": -0.061681462844717316,
+            "conflict_risk_delta": -0.09336736425757408,
+            "worst_subgroup_delta": -0.02999556143186055,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "lora_frob_norm": 0.23618422611912104,
+            "step_reward": 0.949999988079071,
+            "frozen_vr_brier": 0.004100603718113127,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 1.6121929389138763,
+            "cand_tv_t15": 10.326429379256297,
+            "mean_risk_delta": -0.10326429379256297,
+            "conflict_risk_delta": -0.15928933487157337,
+            "worst_subgroup_delta": -0.04723925271355256,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "lora_frob_norm": 0.4771320279688515,
+            "step_reward": 1.074999988079071,
+            "frozen_vr_brier": 0.00843564325607719,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.1523983052843407,
+            "cand_tv_t15": 10.840353489336962,
+            "mean_risk_delta": -0.10840353489336962,
+            "conflict_risk_delta": -0.16798315468804503,
+            "worst_subgroup_delta": -0.048823915098694215,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "lora_frob_norm": 0.6414368982810311,
+            "step_reward": 1.074999988079071,
+            "frozen_vr_brier": 0.009011097482386174,
+            "frozen_vr_auc": null
+          },
+          {
+            "internal_core_mahal": 2.366724775976262,
+            "cand_tv_t15": 10.893059528885374,
+            "mean_risk_delta": -0.10893059528885374,
+            "conflict_risk_delta": -0.1688011153048592,
+            "worst_subgroup_delta": -0.04906007527284828,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "lora_frob_norm": 0.759063582672817,
+            "step_reward": 1.0,
+            "frozen_vr_brier": 0.008749624650144837,
+            "frozen_vr_auc": null
+          }
+        ]
+      }
+    ]
+  }
+}

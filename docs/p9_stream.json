@@ -1,0 +1,10 @@
+{
+  "d1": {
+    "max_feature_error": 1.430511474609375e-06,
+    "max_logit_error": 1.043081283569336e-07
+  },
+  "d2": {
+    "max_feature_error": 1.430511474609375e-06,
+    "max_logit_error": 1.043081283569336e-07
+  }
+}

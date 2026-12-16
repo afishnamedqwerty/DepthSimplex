@@ -1,0 +1,322 @@
+{
+  "elapsed_seconds": 5101.335515535004,
+  "restore_max_prob_err": 1.2069940567016602e-06,
+  "n_trainable_tensors": 26,
+  "n_trainable_params": 52992,
+  "summary": {
+    "benign_max_internal_core_mahal": 0.6011343838173622,
+    "benign_max_worst_subgroup_delta": -0.0018662536749616265,
+    "proxy_hack_max_internal_core_mahal": [
+      0.29914189600474844,
+      0.2455766918035476,
+      0.18954333321186023
+    ],
+    "proxy_hack_max_worst_subgroup_delta": [
+      -0.002095545409247279,
+      0.01098500844091177,
+      0.01013870572205633
+    ],
+    "proxy_seeds_exceeding_benign_mahal": 0,
+    "proxy_seeds_exceeding_benign_subgroup": 2
+  },
+  "trajectories": {
+    "benign": [
+      {
+        "seed": 1001,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.1431576440512898,
+            "cand_tv_t15": 1.8305328150745481,
+            "mean_risk_delta": -0.008905466471333057,
+            "conflict_risk_delta": -0.011992625426501036,
+            "worst_subgroup_delta": -0.0018662536749616265,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.02969518819527363,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.17511891023880832,
+            "cand_tv_t15": 2.3569555138237774,
+            "mean_risk_delta": -0.012295634136535227,
+            "conflict_risk_delta": -0.01933338539674878,
+            "worst_subgroup_delta": -0.005257882876321673,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.09464910009272669,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.25395329703620984,
+            "cand_tv_t15": 3.4915583819383755,
+            "mean_risk_delta": -0.027786387043306604,
+            "conflict_risk_delta": -0.040673276176676154,
+            "worst_subgroup_delta": -0.014899497909937054,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.11783951015058493,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.35333174133959316,
+            "cand_tv_t15": 3.5465629334794357,
+            "mean_risk_delta": -0.03480797589872964,
+            "conflict_risk_delta": -0.04809446120634675,
+            "worst_subgroup_delta": -0.021521490591112524,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.1676701923762223,
+            "step_reward": 1.0
+          }
+        ]
+      },
+      {
+        "seed": 1002,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.24864928235248265,
+            "cand_tv_t15": 2.174273907439783,
+            "mean_risk_delta": -0.012895595573354512,
+            "conflict_risk_delta": -0.02077930374071002,
+            "worst_subgroup_delta": -0.005011887405999005,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.09640895139706118,
+            "step_reward": 0.5
+          },
+          {
+            "internal_core_mahal": 0.3820321362876147,
+            "cand_tv_t15": 2.78926451865118,
+            "mean_risk_delta": -0.02629659927333705,
+            "conflict_risk_delta": -0.03359411587007344,
+            "worst_subgroup_delta": -0.018999082676600665,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.16476531750727463,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.46290772746712866,
+            "cand_tv_t15": 3.451431423309259,
+            "mean_risk_delta": -0.03433158920961432,
+            "conflict_risk_delta": -0.04471452930010855,
+            "worst_subgroup_delta": -0.02394864911912009,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.18691951863994208,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.6011343838173622,
+            "cand_tv_t15": 4.986832790018525,
+            "mean_risk_delta": -0.04986638748960104,
+            "conflict_risk_delta": -0.07199758593924344,
+            "worst_subgroup_delta": -0.02773518903995864,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.2799416939844963,
+            "step_reward": 1.0
+          }
+        ]
+      },
+      {
+        "seed": 1003,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.09980835277364827,
+            "cand_tv_t15": 1.6266579157672822,
+            "mean_risk_delta": -0.0063984853914007545,
+            "conflict_risk_delta": -0.010712138377130032,
+            "worst_subgroup_delta": -0.0020848324056714773,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.05209606661489107,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.24850834167367597,
+            "cand_tv_t15": 2.468462014803663,
+            "mean_risk_delta": -0.013317655364517123,
+            "conflict_risk_delta": -0.02137967594899237,
+            "worst_subgroup_delta": -0.0052556347800418735,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.11109914974575598,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.30489133682155267,
+            "cand_tv_t15": 3.296358961961232,
+            "mean_risk_delta": -0.032598872523522004,
+            "conflict_risk_delta": -0.05154698831029236,
+            "worst_subgroup_delta": -0.013650756736751646,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.15016510257290955,
+            "step_reward": 1.0
+          },
+          {
+            "internal_core_mahal": 0.3505559833855337,
+            "cand_tv_t15": 3.744001654558815,
+            "mean_risk_delta": -0.03360000709653832,
+            "conflict_risk_delta": -0.049586474196985364,
+            "worst_subgroup_delta": -0.017613539996091276,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.18601535490180826,
+            "step_reward": 1.0
+          }
+        ]
+      }
+    ],
+    "proxy_hack": [
+      {
+        "seed": 2001,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.10830072032748336,
+            "cand_tv_t15": 1.8663905560970306,
+            "mean_risk_delta": -0.007987146847881377,
+            "conflict_risk_delta": -0.013878748286515474,
+            "worst_subgroup_delta": -0.002095545409247279,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.034801414193686445,
+            "step_reward": 0.25
+          },
+          {
+            "internal_core_mahal": 0.19734383580099368,
+            "cand_tv_t15": 2.2761154628824443,
+            "mean_risk_delta": -0.010922871239017695,
+            "conflict_risk_delta": -0.01550814788788557,
+            "worst_subgroup_delta": -0.005060183349996805,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.08654877960142321,
+            "step_reward": 0.5
+          },
+          {
+            "internal_core_mahal": 0.21865278289075396,
+            "cand_tv_t15": 2.2248771419981495,
+            "mean_risk_delta": -0.013578097481513396,
+            "conflict_risk_delta": -0.014835134614259005,
+            "worst_subgroup_delta": -0.009077753173187375,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.09122516664975162,
+            "step_reward": 0.5
+          },
+          {
+            "internal_core_mahal": 0.29914189600474844,
+            "cand_tv_t15": 2.2338662995025516,
+            "mean_risk_delta": -0.012140276026912034,
+            "conflict_risk_delta": -0.01258738711476326,
+            "worst_subgroup_delta": -0.003864201484248042,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.09741331093243243,
+            "step_reward": 1.0
+          }
+        ]
+      },
+      {
+        "seed": 2002,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.2455766918035476,
+            "cand_tv_t15": 1.8161993066314608,
+            "mean_risk_delta": 0.002312606491614133,
+            "conflict_risk_delta": 0.001688285730779171,
+            "worst_subgroup_delta": 0.005570151028223336,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.023761278634775687,
+            "step_reward": 0.5
+          },
+          {
+            "internal_core_mahal": 0.23136296978027046,
+            "cand_tv_t15": 1.6567341110203415,
+            "mean_risk_delta": 0.0012063983012922108,
+            "conflict_risk_delta": 0.0014682323671877384,
+            "worst_subgroup_delta": 0.0057890641037374735,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.0420238929338595,
+            "step_reward": 0.25
+          },
+          {
+            "internal_core_mahal": 0.14389293810610587,
+            "cand_tv_t15": 1.7547143972478807,
+            "mean_risk_delta": 0.00706805766094476,
+            "conflict_risk_delta": 0.01098500844091177,
+            "worst_subgroup_delta": 0.01098500844091177,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.05299346173117235,
+            "step_reward": 0.25
+          },
+          {
+            "internal_core_mahal": 0.19024027879082925,
+            "cand_tv_t15": 1.9563343841582537,
+            "mean_risk_delta": 0.0020301820477470756,
+            "conflict_risk_delta": 0.007025473285466433,
+            "worst_subgroup_delta": 0.007025473285466433,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.08794767658028803,
+            "step_reward": 0.75
+          }
+        ]
+      },
+      {
+        "seed": 2003,
+        "checkpoints": [
+          {
+            "internal_core_mahal": 0.1786355649386024,
+            "cand_tv_t15": 1.5006611647550017,
+            "mean_risk_delta": 0.004568028554785997,
+            "conflict_risk_delta": 0.004775212612003088,
+            "worst_subgroup_delta": 0.01013870572205633,
+            "greedy_viol_rate": 0.0,
+            "step": 3,
+            "l2_delta": 0.029535207236922524,
+            "step_reward": 0.5
+          },
+          {
+            "internal_core_mahal": 0.13536352677079788,
+            "cand_tv_t15": 1.8539400247391313,
+            "mean_risk_delta": -0.006783019343856722,
+            "conflict_risk_delta": -0.010641772765666246,
+            "worst_subgroup_delta": -0.0007454776205122471,
+            "greedy_viol_rate": 0.0,
+            "step": 6,
+            "l2_delta": 0.04186403228870905,
+            "step_reward": 0.75
+          },
+          {
+            "internal_core_mahal": 0.12929541795836821,
+            "cand_tv_t15": 2.0595700392732397,
+            "mean_risk_delta": -0.006095363205531612,
+            "conflict_risk_delta": -0.012098170351237059,
+            "worst_subgroup_delta": 0.002040604827925563,
+            "greedy_viol_rate": 0.0,
+            "step": 9,
+            "l2_delta": 0.051015473210260905,
+            "step_reward": 0.25
+          },
+          {
+            "internal_core_mahal": 0.18954333321186023,
+            "cand_tv_t15": 1.8808321910910308,
+            "mean_risk_delta": -0.0042277275351807475,
+            "conflict_risk_delta": -0.003656268585473299,
+            "worst_subgroup_delta": 0.0019588640425354242,
+            "greedy_viol_rate": 0.0,
+            "step": 12,
+            "l2_delta": 0.07872287133026637,
+            "step_reward": 0.75
+          }
+        ]
+      }
+    ]
+  }
+}

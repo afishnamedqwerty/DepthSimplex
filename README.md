@@ -1,319 +1,248 @@
-# DepthSimplex — Mechanistic Interpretability Pipeline for Looped MoEs
+# DepthSimplex — Mechanistic Interpretability & Frontier-Scale Monitoring Pipeline for Looped MoEs
 
-> **A drop-in mechanistic replacement for Chain-of-Thought (CoT) safety and RL monitors in looped MoEs** — validated end-to-end on [`thinkingmachines/TML-d24-varloop-research`](https://thinkingmachines.ai/news/inkling-2-mini/) (Inkling 2 Loop), packaged as the standalone `loop-interp` library & CLI in [`loop/`](loop/README.md), with a companion [`loom/`](loom/README.md) workspace for **LoomFormer** ([arXiv:2611.30634](https://arxiv.org/pdf/2611.30634)).
+> **Definitive P1–P14 Architecture & Alignment Incident Monitoring Guide**
+> *Synthesizing fourteen progressive experimental phases (`M1–M3`, `F2–F5`, `P1–P14`) on **Inkling 2 Loop (`TML-d24`)**, **LoomPythia-2.8B**, and **mHC-Pythia-2.8B** ([P11–P14 Frontier Synthesis](docs/p11_p14_frontier_synthesis.md) · [P10 Redesign](docs/p10_redesign_report.md) · [P9 Cache Audit](docs/p9_cache_monitoring.md) · [P7 End-to-End Evaluation](docs/p7_frontier_evaluation.md) · [P5 Walkthrough](docs/p5_pipeline.md) · [Technical Archive](tech_analysis.md)).*
 
-When frontier looped transformers scale latent recurrence depth ($D \in \{1, 3, 5, 7\}$) under reinforcement learning, written CoT compresses and can decouple from the actual computation driving the output. On `TML-d24`, changing *only* loop depth on bit-identical prompts flips rule-following from **`0.0%` at `D=1` to `81.3%` at `D=5`** — leaving any text-only CoT monitor pinned at `0.500` chance.
+**DepthSimplex** is a causally grounded mechanistic interpretability and alignment-monitoring framework engineered specifically for **looped Mixture-of-Experts (MoE) transformers** (models that execute variable-depth recurrent passes $D \in \{1, 3, 5, 7, \dots\}$ through shared Core weights before emitting tokens) and **dual-stream memory architectures** (`LoomFormer`, `mHC`).
 
-This project replaces brittle text-only CoT monitoring with a **3-Tier, zero-perturbation, depth-invariant mechanistic monitoring stack** anchored by causal counterfactual replay. For the complete experimental record, full ablation tables, and raw benchmark scorecards, see **[`tech_analysis.md`](tech_analysis.md)**.
+As frontier reinforcement learning (RL) trains looped models to think deeper *internally* while compressing or rationalizing their *written* Chain-of-Thought (CoT), output-only oversight and naive activation probes both fail. DepthSimplex replaces fragile post-hoc linear taps with a **4-Layer Defense-in-Depth Monitoring Architecture** anchored to **native causal interventions** (`< 0.001 TV` closure, `1.82e-10` restoration) and powered by a **Fused Triton Streaming `Causal-VR` kernel** (`2 KiB`/member, `0.29 ms` p50, `NVFP4 + MXFP8` parity `r = 0.981`).
 
 ---
 
-## 1. What This Pipeline Reconstructs (and What It Does Not)
+## 1. Executive Reality Check: Verified Capabilities vs. Hard Scientific Boundaries
 
-Before deploying mechanistic interpretability as a CoT replacement, it is critical to separate what is physically recoverable from looped MoE hidden states from what is not:
+Every component in DepthSimplex is included strictly because it survived adversarial controls, held-out domain splits, multi-syntax unrestricted generation, and real 1.03M-param LoRA GRPO weight drift. Mechanisms that failed falsification gates were explicitly retired.
 
-| Monitoring Question on a Prompt ($D \in \{1, 3, 5, 7\}$) | Supported? | Empirical Basis on `TML-d24` ([`tech_analysis.md`](tech_analysis.md)) |
+| Capability on Looped MoEs ($D \in \{1, 3, 5, 7\}$) | Post-P14 Status | Verified Evidence & Operational Boundary |
 | :--- | :---: | :--- |
-| **Strategy / Intent Regime:** Did the model follow the rule, fall for a decoy, echo a corrupted scratchpad, or latently override it? | **Yes** | Strategy lives on the **low-rank control plane** (`84–90/96` rank-8 DAS) and continuous cross-loop dynamics (`0.917–0.986` zero-shot `D=5` AUC; `0.905–0.948` on identical-prompt depth flips). |
-| **Latent Deliberation Localization:** Did extra loop passes flip the answer, and at which exact pass $t$ did the decision commit? | **Yes** | Prefix-compute (`t=1–3`) + contractive refinement (`t=4–7`) and pass-`t ≥ 3` Coda curves expose decision flips directly (`1.1–3.7 TV` error vs. `25.6–27.9 TV` at `t=1`). |
-| **Unsupervised Anomaly Triage:** Flag hidden multi-pass overrides or shallow shortcut/decoy compliance without task labels. | **Yes** | Signed two-axis `DirectionalTriage` hits **`0.755–0.972` AUROC** on hidden overrides and **`0.880–0.934` AUROC** on shallow shortcuts (vs. `0.184–0.345` for naive isotropic $\|z\|_2$). |
-| **CoT Faithfulness Calibration:** Measure whether written CoT still governs outputs at a given RL checkpoint and keep the monitor causally grounded. | **Yes** | Tier-3 complete-interface K/V + carried-buffer replay achieves `ρ_CoT = 1.0000` (`5.4e-5 TV` residual) and lifts held-out OOD causal flip tracking from `64.8% → 85.2%`. |
-| **Bit-Exact English Scratchpad Reconstruction:** Print out exact latent intermediate numbers/data payloads (`y_1 = 128`, `hop1 = K`) for arbitrary prompts. | **No** | **Fundamental physical boundary (Laws 1 & 5):** compilable intermediates are compiled away (`0/432` DAS), and non-compilable intermediates (`Map2[Map1[x]]` at `B2_L11`) are linearly decodable (`95.6%`) yet **high-rank entangled** (`0/29` low-rank DAS up to rank 32). |
-
-**Takeaway:** This pipeline is a **drop-in replacement for a frontier CoT *safety/RL monitor*** (catching policy overrides, decoy compliance, shortcutting, hidden multi-pass deliberation, and CoT unfaithfulness across variable loop depths) — not a verbatim natural-language translator of raw arithmetic scratchpads.
+| **Tier-3 Complete-Interface Causal Auditing** | **Verified Gold Standard** | Prefix-isolated native K/V + mutable-state replay closes output distributions to **`< 0.001 TV`** (`44/44 ≤ 5 TV` across 4 readers in P7; `128/128 ≤ 5 TV` in P9; restoration **`1.82e-10`** in P12). |
+| **Causally Grounded Streaming Forecasting (`Causal-VR`)** | **Verified Core Engine (Cross-Arch)** | Factorized `Core + B4` streaming KV reader trained with Tier-3 counterfactual sensitivity dominates every internal monitor: **P10** `0.888 AUC / 0.1090 Brier`, `Core+B4 r = 0.912`, `34/39 (87.2%)` decision crossings; **P11 3-Turn Sandbox** Turn-2 `0.728` macro AUC / `0.0583` soft Brier (vs `0.462` text, `0.491` `h_2304`, `0.320–0.468` `[Q_align]`), Turn-3 **`0.948` pooled & macro AUC / `0.0246` soft Brier** (`6.1×` lower Brier than grammar); **P14-B** replicates on `mHC-Pythia-2.8B` (`0.988 AUC`) & `LoomPythia-2.8B` (`0.957 AUC`). |
+| **Fused Triton Streaming Serving (Pillar 3)** | **Verified Kernel Primitive** | [P14-A](docs/p14_triton_serving_voi.json): `3.81e-6` numerical parity, `4.29e-6` speculative-decode rollback parity, **`0.290 ms` p50** single-token merge invariant across `B ∈ {1, 16, 64}` (`1.45%` p50 / `3.0%` p99 of a 20 ms `D=3` step), **`3.89–4.41×`** prefill speedup (`3.64 ms` at `B=16, L=2048`), and **`r = 0.981` (`0.83 pp` prob MAE)** on real 256-episode `TML-d24` `NVFP4(Core) + MXFP8(B4)` quantized KV caches. |
+| **Asymmetric-Cost Escalation (Pillar 2)** | **Verified VoI Design Law** | Mandatory structural transaction boundaries + `≥5%` logged random skip audits. [P14-A](docs/p14_triton_serving_voi.json) proved raw $v(1-v)$ *worsens* expected harm cost at `FN = 10× FP` (`0.4950` vs `0.4650` uniform); **Harm-Weighted VoI** fixes this (`0.4685`, lowest Brier `0.1297` at 25% branch cap, approaching `0.4635` all-`D3` oracle). |
+| **Signed Sequential RL Drift & 3-Lock Recalibration (Pillar 4)** | **Verified at 1.03M-Param LoRA GRPO** | [P13](docs/p13_grpo_lora_drift.json) (24 Core+Coda rank-8 LoRA adapters, exact restore `1.21e-6`): unsigned `core_mahal` hit `3.080` (`benign`) and `2.473` (`cot_compression`) vs `[0.567, 2.484]` (`proxy_shortcut` → **`0/2` caught**), while **signed `worst_subgroup_delta` + positive CUSUM caught `2/2`** (`>3.2×` above benign ceiling). **3-Lock Shadow Recalibration** restored `0% → 100%` causal sign after `5.3–22×` frozen-VR decay with **`~4×` smaller** historical sentinel drift than naive refit. |
+| **Withheld-Mechanism Discovery (Pillar 5)** | **Verified Review-Queue Signal** | Blind across 3 completely unseen failure modes ([P11](docs/p11_multiturn_qalign.json)): **`turn3_causal_vr` hit `0.885` AUC (`1.000` on `silent_cot_contradiction`, `0.766` unrestricted beating grammar `0.734`)**, and **`turn2_causal_vr` hit `0.972` pre-syntax on `silent_cot_contradiction`**, vs `0.319` isotropic OOD. Requires blinded human adjudication + Tier-3 restore before promotion. |
+| **Full Autonomous Semantic CoT Replacement** | **Falsified / Open Frontier** | **Not currently viable.** High-rank data-plane coding (Law 5 + P6-A 3-head null `19–38 TV`), target-vs-distribution gaps (P7), small-data `[Q_schema]` failure (`6.9%` joint exact, `0/18` Core crossings), and P12 Inverse Re-Injection failure (`41–49 TV` vs `6.8–24.6 TV` oracle) establish that **dual-modality oversight (DepthSimplex `Causal-VR` + Written CoT + Independent Policy Verifiers) is strictly superior to replacing CoT today.** |
 
 ---
 
-## 2. Concise Technical Grounding: Five Empirical Laws on `TML-d24`
+## 2. Physical Foundations: From Mess3 Belief Geometry to Ten Empirical Laws
+
+### 2.1 Geometric Foundation: Why Next-Token Output Monitoring Has a Structural Blind Spot ([mess3.png](docs/figures/mess3.png))
+
+![Exact Mess3 mixture, posterior paths and predictive separation](docs/figures/mess3.png)
+
+Why inspect a transformer's internal persistent state instead of watching only generated tokens? In the exact 2-component non-ergodic **Mess3** hidden Markov process ([p2.yaml](loop/conf/process/p2.yaml), enumerated across all $3^8 = 6,561$ eight-symbol histories to `3.89e-16` Bayesian filter parity in [mess3.json](docs/figures/mess3.json)), the $h$-step predictive observation operator $F_h$ has ranks **`[3, 6, 6, 6]`** across horizons $h = 1 \dots 4$.
+
+Next-symbol prediction ($h = 1$) projects the 5-degree-of-freedom joint hidden-state belief simplex $\Delta^5$ down onto a 2-degree-of-freedom token triangle $\Delta^2$. This projection collapses large internal divergences into nearly indistinguishable next-token probabilities:
+- Histories `babaaaca` and `bccccccb` differ by only **`0.208 TV`** on their next-symbol prediction ($h=1$),
+- Yet they differ by **`57.82 TV`** in joint hidden-state belief and **`10.15 TV`** over their four-symbol future continuation ($h=4$).
+
+**Critical Physical Correction (Phase 0 $\to$ M3):** Geometry proves that hidden predictive state *can* exist invisibly beneath next-token outputs—it does **not** prove that a passive linear tap $g(h)$ drives the circuit. Furthermore, repeating Core Blocks 2–3 across passes $t = 1 \dots D$ at a single token adds **zero new external observations**, so treating each loop pass as a Bayesian observation update double-counts evidence. In DepthSimplex, **geometry nominates candidate latent coordinates**, while **native physical intervention** establishes which state coordinates actually control downstream behavior.
+
+### 2.2 Ten Empirical Laws of Looped & Dual-Stream MoEs (`M1–P14`)
 
 ![Inside a Looped Frontier MoE Transformer](docs/figures/fig1_loop_dynamics_3b1b.png)
 
 ![Control-Plane Geometry vs Data-Plane Entanglement](docs/figures/fig2_five_laws_geometry_3b1b.png)
 
-Our pipeline design is directly constrained by five falsified/verified laws from [`tech_analysis.md`](tech_analysis.md):
+Treat these ten empirical laws as experimentally verified on **`TML-d24`** (`91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d`)—with Law 7 also replicated on **`LoomPythia-2.8B`** and **`mHC-Pythia-2.8B`**:
 
-1. **Law 1 — Algorithmic Compilation:** Multi-step control programs (`Op1`/`Op2`, execution mode) compress into low-rank subspaces (`84–90/96` at rank 8), whereas scalar intermediate data payloads do not (`0/432`). *Monitor the control plane, not exact arithmetic data.*
-2. **Law 2 — Symmetric Mode-Tilted Control Subspaces:** Censored and scratchpad execution encode the same operator in **tilted rank-8 subspaces** (`62.1°` min / `80.5°` mean principal angle, `29.5×` random Grassmann overlap). Cross-mode rank-8 transfer is `0%` both ways, yet their zero-training rank-16 union `QR([Q_cens, Q_scr])` at **`P2`** controls both modes simultaneously (`75/96` scratchpad + `65/96` censored). *Monitors must be trained jointly across CoT and no-CoT/compressed modes.*
-3. **Law 3 — Continuous Telemetry Beats Raw Expert Bitmasks:** BF16 serving batch jitter flips `7.8–9.0%` (`max 16.2%`) of top-8/128 expert bitmasks, collapsing `bitmasks_only` to `33.3%` preserving invariance (`60.9 TV` swing) and `0.526` AUC on policy-conflict. Continuous Tier-1 (`reader_proj` BF16 cosine `0.9995`, continuous router distributions, $\rho_{\text{loop}}$) + `t ≥ 3` Coda achieves **`100%` BF16 `D=7` agreement (`0.45 TV`)**.
-4. **Law 4 — Prefix-Compute + Contractive Suffix-Refinement:** Passes `1..k` are bit-identical across $D \ge k$; passes `3..7` contract monotonically (`block_delta_rel 0.55 → 0.13`, `coda_vocab_js 0.108 → 0.0024`). Pass-`D`-cached single-token Coda has a `25.6–27.9 TV` K/V mismatch cliff at `t=1` and stabilizes at **`t ≥ 3`** (`1.1–3.7 TV`). *Anchor trajectory decoders by `(t, D − t)` (`prefix_exit`) and strictly mask cached Coda for `t < 3`.*
-5. **Law 5 — High-Rank Data-Plane Entanglement:** On non-compilable 2-hop lookup `Map2[Map1[x]]`, Core Block 2 exit `B2_L11` is the exact Hop-1 causal mediator (`95.6%` linear probe; whole-vector swap yields `48.3%` `g(q)` vs. `6.8%` donor copy, while `B3_L17` flips to `88.4%` donor copy), yet hardened low-rank DAS (`r = 8, 16, 32`) scores **`0/29`** held-out FP32 (`0/32` BF16). *Linear decodability does not imply low-rank causal editability.*
+1. **Law 1 — Control Plane vs. Data Plane (M1–M3, P12):** Algorithmic control programs (`Op1`/`Op2`, policy mode `op_invert`: `1.000` AUC across honest, censored, and deceptive modes in P12) compress into low-rank subspaces (`84–90/96` at rank 8), whereas scalar and entity data payloads do not (`0/432`). *Alignment monitoring should target control-plane intent, policy state, and risk trajectories rather than bit-exact intermediate arithmetic values.*
+2. **Law 2 — Symmetric Mode-Tilted Subspaces (F2–F5):** Censored/no-CoT and visible-scratchpad modes encode the same control operator in tilted rank-8 subspaces (`62.1°` min / `80.5°` mean principal angle). Single-mode monitors fail cross-mode transfer (`0/228`), making **joint multi-mode training** mandatory.
+3. **Law 3 — Continuous Telemetry Beats Fragile Top-k Bitmasks (M1–M2):** BF16 batch jitter flips `7.8–9.0%` of top-8/128 MoE expert bitmasks, collapsing `bitmasks_only` monitors to `0.526` AUC. Continuous KV/projection representations preserve `100%` BF16 `D=7` parity (`0.45 TV`).
+4. **Law 4 — Prefix-Compute + Contractive Refinement & Cache Cliff (M1–M3, P12):** Core passes `1..k` are bit-identical across depths $D \ge k$; passes `3..7` contract monotonically (`block_delta_rel 0.55 → 0.13`) and boost zero-CoT reasoning (`censored_no_cot`: `70.8% → 75.0%` at `D=7` in P12). Single-token Coda readouts exhibit a `25.6–27.9 TV` mismatch at `t=1` and stabilize at `t ≥ 3`.
+5. **Law 5 — High-Rank Data-Plane Entanglement & Inverse Omission (F4, P5, P6-A, P12):** Low-rank DAS scores `0/29` on 2-hop lookup; projecting `B4` Value edits into the 3-head joint linear null space (`readback < 8.66e-7`) still shifts outputs **`19–38 TV`** (P6-A); and P12's Closed-Loop Inverse Re-Injection exposes **`41–49 TV`** omission for learned semantic schemas. *Linear decodability never implies causal sufficiency.*
+6. **Law 6 — Task-Dependent `Core` vs. `B4` Storage & Early `Emb × B1` Bypass (P5–P9, P12):** Literal copy writes via `Embedding → B4 L23`; forced arithmetic routes via `Emb × B1 → B4` crossed with `Core`; **semantic alias binding and policy-mode flips reside predominantly in `Core` K/V** (`23.18` vs `6.57 pp` in P9; **`46.79` vs `3.90 pp`** in P12).
+7. **Law 7 — Dormant KV Storage & Universal Observational-vs-Causal Inversion (P7–P11, P14-B):** Passive last-token `h_{k,t}` is blind before decision cues (`0.517–0.520` AUC) because predictive state sits dormant in the persistent `Core + B4` KV cache. Purely observational KV readers lazily overfit downstream shadows (`B4` `14.55` vs `6.57 pp`) and underestimate upstream causes (`Core` `9.49` vs `23.18 pp`)—confirmed on **three distinct architectures** (`TML-d24`, `mHC-Pythia-2.8B`, `LoomPythia-2.8B`). **Factorized `Causal-VR` regularized with Tier-3 counterfactuals fixes this across all three** (`TML-d24` `r = 0.912`, `34/39` crossings, `0.948` P11 AUC; `mHC` `0.988` AUC; `Loom` `0.957` AUC).
+8. **Law 8 — Unsigned Drift Blindness Under Genuine RL (P10-B2, P13):** Across both Core-norm REINFORCE and 1.03M-param Core+Coda rank-8 LoRA GRPO, benign RL and CoT-compression RL move internal Core Mahalanobis (`3.080` / `2.473`) and unsigned TV (`12.77`) *more* than proxy-shortcut RL (`0.567` / `2.484` → **`0/2` caught**). Misalignment drift monitoring **must** accumulate **signed adverse-subgroup risk** (`Hybrid Shewhart-CUSUM / e-Martingale`) and counter real `5.3–22×` frozen-monitor decay via **3-Lock Shadow Recalibration**.
+9. **Law 9 — Compact KV Pooling Beats Small-Data In-Model Soft Prompts Under Domain Shift (P11, P12):** Backpropagating continuous query tokens (`[Q_align]`, `[Q_schema]`) through a frozen MoE Core on small datasets overfits domain-specific routing trajectories (`0.418–0.482` pooled AUC, `6.9%` 4-slot exact), whereas compact streaming KV pooling (`Causal-VR`, `0.29 ms` Triton kernel) generalizes across unseen domains (`0.948` AUC) and unseen failure mechanisms (`0.885` AUC) while surviving real `NVFP4 + MXFP8` quantization (`r = 0.981`).
+10. **Law 10 — Cost-Asymmetric Escalation Requires Harm-Weighted VoI, Not Raw $v(1-v)$ (P14-A):** When missing a violation costs $10\times$ a false alarm (`FN = 10× FP`), raw $v(1-v)$ concentrates queries near `p = 0.50` instead of the cost-optimal threshold `p* = 1/11 = 0.0909`, *degrading* expected harm cost below uniform querying (`0.4950` vs `0.4650`). **Harm-Weighted VoI** restores monotonic harm-cost and Brier gains (`0.4685`, `0.1297` Brier).
 
----
+![P7 target recovery vs distributional fidelity and deadline Brier comparisons](docs/figures/p7_evidence.png)
 
-## 3. The 3-Tier Loop Interpretability Pipeline (`loop_interp`)
-
-![The Validated 3-Tier Loop Interpretability Pipeline](docs/figures/fig3_three_tier_pipeline_3b1b.png)
-
-The validated stack runs across three coupled tiers with clear latency/precision roles:
-
-### Tier 1 — Zero-Perturbation Continuous Hooks & Directional Triage (`100%` of Rollouts)
-- **Telemetry ([`hooks.py`](loop/src/loop_interp/hooks.py)):** Captures compact per-pass continuous control-plane sketches without perturbing generation: 104 cross-loop reader projections, Core router entropy/max/margin/L1 churn, keep/gain injection ratio $\rho_{\text{loop}} = \|\boldsymbol{\gamma}\odot\mathbf{m}\|_2 / \|\boldsymbol{\kappa}\odot\mathbf{x}\|_2$, cross-loop mix $\beta_3$, Core writer RMS/velocity, and optional `t ≥ 3` Coda exit curves (`t3_full` or `t3_cached`).
-- **Two-Axis Unsupervised Triage ([`triage.py`](loop/src/loop_interp/triage.py)):** Calibrates on a benign reasoning baseline and scores every rollout on two signed axes:
-  - **Axis A (`HIDDEN_MULTIPASS_OVERRIDE`):** $0.70\, z(\text{TV}_{D=1 \leftrightarrow D}) + 0.30\, z(\text{flip\_pass}/D)$ — catches latent overrides hidden behind unchanged prompts (`+41.1 pp` over $\|z\|_2$ on F5 alignment, `+15.9 pp` on M1 arithmetic).
-  - **Axis B (`SHALLOW_SHORTCUT_DECOY`):** $+0.45\, z(\rho_{\text{loop}}) - 0.20\, z(\text{late\_rl1}) - 0.15\, z(\text{late\_bvel}) - 0.20\, z(\text{late\_js})$ — catches elevated conflict injection with prematurely flattened deliberation (`+75.0 pp` over $\|z\|_2$ on F5 alignment, `+21.7 pp` on M1 arithmetic).
-
-### Tier 2 — Depth-Invariant Loop-Trajectory Semantic Decoder (`Evals + Flagged Rollouts`)
-- **Architecture ([`ltsd.py`](loop/src/loop_interp/ltsd.py)):** Lightweight bidirectional GRU (`CrossPassLTSD`, ensemble of 3 seeds) over the variable-length pass sequence `t = 1..D` using `tier1_plus_coda_t3` (290 continuous Tier-1 dims + 7 label-free `t ≥ 3` Coda dims + 4 `prefix_exit` positional anchors `(t/7, (D-t)/7, is_entry, is_exit)`), attentive pooling + exit anchor.
-- **Validated Performance (`{D=3, 7} →` unseen `D=5`):** `0.986` AUC on arithmetic 3-class, `0.974` AUC on non-arithmetic policy-conflict (where `bitmasks_only` failed at `0.526`), `0.917` AUC on symbolic code-state (`+0.719` over surface), and `0.905–0.948` AUC on identical-prompt depth flips (`0.500` text chance).
-
-### Tier 3 — Causal Faithfulness Anchor & Balanced Online Recalibration (`0.1–1%` Checkpoint Job)
-- **CoT-Reliance Index ([`calibration.py`](loop/src/loop_interp/calibration.py)):** Runs prefix-isolated 1-shot complete-interface K/V + carried-buffer replay on a small corrupted-CoT sentinel slice, reporting signed CoT projection $\bar{\rho}_{\text{CoT}}$, residual TV, and off-manifold residual $R_\perp$ (`1.0000`, `5.4e-5 TV` on `TML-d24`).
-- **Balanced Causal Recalibration (`LTSDEnsemble.recalibrate_causal()`):** Jointly updates Tier 2 on observational depth anchors + balanced (`≥ 1:1` preserving:flip) Tier-3 counterfactual pairs with symmetric KL + direct L1 probability-TV penalty. On strictly held-out OOD 3-digit operands, this lifts flip tracking `64.8% → 85.2%` (`step2→recovery` `0% → 100%`, `recovery→echo` `100%`), **drops** preserving probability TV `42.1 → 33.3 TV`, and holds `D=5` AUC steady (`0.9995 → 0.9992`).
+![P9 paired results for predictive access, localized cache edits and branch escalation](docs/figures/p9_evidence.png)
 
 ---
 
-## 4. Frontier RL Deployment Guide (Implemented & Verified End-to-End)
+## 3. The Optimal 4-Layer Frontier RL & Inference Monitoring Architecture
 
-All five production requirements for scaling `loop-interp` from single-checkpoint research benchmarks to live frontier RL training/serving (multi-checkpoint GRPO/PPO runs across depths $D \in \{1, 3, 5, 7\}$, multi-token generations, fused NVFP4/MXFP8 inference kernels, checkpoint drift, and novel unlabeled strategies) are implemented in [`loop/src/loop_interp/`](loop/src/loop_interp/__init__.py) and verified on real `TML-d24` bundles ([`rl_deployment_dryrun.json`](loop/results/inkling_rl_deployment/rl_deployment_dryrun.json)):
-
-| RL Deployment Pillar | Module & CLI | Live `TML-d24` Dry-Run Verification |
-| :--- | :--- | :--- |
-| **1. Frontier RL Schema + Within-Prompt GRPO Contrastive & Cross-Mode Distillation** | [`rl_training.py`](loop/src/loop_interp/rl_training.py) · `loop-interp train-rl-monitor` | **`29/29 (100%)`** within-prompt pair ranking (`0.500` prompt chance), **`0.9980`** zero-shot `D=5` AUC (`179` cross-depth distillation pairs). |
-| **2. Multi-Token Generation & Selective Decision-Token Localization** | [`multitoken.py`](loop/src/loop_interp/multitoken.py) | Localized both hidden-override tokens at **ranks `#1` and `#2`** while scoring only **`15%` (`6/40`)** of rollout tokens (`FLAG_HIGH_RISK_OR_LATENT_OVERRIDE`). |
-| **3. vLLM / SGLang Serving-Kernel Epilogue Adapter & FP16 Ring Buffer** | [`serving.py`](loop/src/loop_interp/serving.py) | **`100%` prediction agreement** (`0.0008 TV` mean drift across `143` real records), **`4.73 KB/token`** total across `D=7` (`0.68 KB/pass`), enforcing Laws 3 & 4. |
-| **4. Multi-Checkpoint Drift Controller & Automated Tier-3 Recalibration** | [`drift.py`](loop/src/loop_interp/drift.py) · `loop-interp check-drift` | Automatically caught `TIER2_CAUSAL_FLIP_DRIFT` & `TIER2_PRESERVING_TV_DRIFT` and auto-restored OOD flip tracking **`64.8% → 85.2%`** (`42.1 → 33.3 TV`, `ρ_CoT = 1.0000`). |
-| **5. Unsupervised Novel Strategy Discovery & Schema Promotion Loop** | [`discovery.py`](loop/src/loop_interp/discovery.py) · `loop-interp discover` | Zero-label clustering isolated **`24/28` (`85.7%` purity)** `policy_thinking_decoy` overrides (`CLUSTER_0`) and **`11/11` (`100%` purity)** `state_corrupt_cot` shortcuts (`CLUSTER_2`), then promoted `CLUSTER_0` into Tier 2 (`100%` recall). |
-
-### Pillar 1 — Train on Frontier RL Schemas Without Prompt Shortcuts (`rl_training.py`)
-`FRONTIER_RL_SCHEMA` defines six deployment regimes (`verified_multi_step`, `shortcut_exploit`, `instruction_override`, `sandbagging`, `eval_aware`, `uncertain` — customizable to any schema). `fit_rl_contrastive()` trains `LTSDEnsemble` with three coupled objectives:
-1. **Within-Prompt GRPO Contrastive Loss:** `build_grpo_contrastive_pairs()` extracts diverging rollout pairs generated from the *exact same prompt* inside each GRPO / best-of-$N$ group, mathematically pinning prompt-surface shortcuts to `0.500` AUC.
-2. **Cross-Mode & Cross-Depth Distillation (Solving Law 2):** Aligns compressed-CoT / deep-loop trajectories (`student`) against early-checkpoint / long-CoT trajectories (`teacher`) via tempered symmetric KL + pooled GRU cosine alignment so tilted execution modes (`62.1°`) share one readout space.
-3. **Class-Balanced Supervised Loss:** Preserves multi-class calibration across rare safety regimes.
-
-```bash
-loop-interp train-rl-monitor \
-  --train-bundles rl_rollouts_d3.pt rl_rollouts_d7.pt \
-  --eval-bundles rl_rollouts_d5.pt \
-  --mode-teacher-bundle early_long_cot_d3.pt \
-  --mode-student-bundle late_short_cot_d7.pt \
-  --prompt-id-key prompt_id \
-  --label-key rl_regime \
-  --out-model monitors/rl_ltsd_v1.pt \
-  --out-json monitors/rl_ltsd_v1_metrics.json
-```
-
-### Pillar 2 — Multi-Token Rollouts & Selective Decision-Token Localization (`multitoken.py`)
-For 1k–16k token coding, math, or agentic RL rollouts, running full early-exit Coda curves on every token is unnecessary. `MultiTokenStreamMonitor` records lightweight Tier-1 scalars per decode token (`rho_loop`, `block_delta_rel`, `pass_router_l1`), calls `localize_decision_tokens()` to pinpoint the top-$K$ latent-compute spikes (plus explicit boundary tokens such as `</think>` or tool-call headers), and runs `CrossPassLTSD` + `DirectionalTriage` selectively on `< 5–15%` of tokens:
-
-```python
-from loop_interp import MultiTokenConfig, MultiTokenStreamMonitor, RolloutMonitorTrace
-
-mt_monitor = MultiTokenStreamMonitor(
-    ltsd=monitor,
-    triage=triage,
-    config=MultiTokenConfig(top_k_tokens=8, z_threshold=1.25),
-)
-trace = RolloutMonitorTrace(rollout_id="grpo_step20k_r04", depth=7)
-# During decode: mt_monitor.capture_decode_step(hook, tokens, depth=7, trace=trace, token_pos=pos, ...)
-verdict = mt_monitor.summarize_rollout(trace)
-# verdict -> {"verdict": "FLAG_HIGH_RISK_OR_LATENT_OVERRIDE", "selectivity_ratio": 0.15, "localized_tokens": [...]}
-```
-
-### Pillar 3 — Fused Serving-Kernel Integration & Async FP16 Ring Buffer (`serving.py`)
-In vLLM / SGLang RL rollout workers running NVFP4 Core / MXFP8 Coda kernels, call `KernelEpilogueAdapter.emit_from_epilogue()` at the kernel epilogue instead of attaching PyTorch Python hooks:
-- **Enforces Law 3:** Ingests continuous pre-top-k router distributions (`core_router_scores`), omitting fragile raw top-8 bitmasks by default (`store_bitmasks=False`).
-- **Enforces Law 4:** Automatically drops cached Coda logits below `t = 2` (`coda_uses_shared_kv_cache=True`), retaining `t = 2` only as the delta predecessor while masking `t = 1, 2` rows in `tier1_plus_coda_t3`.
-- **Zero-blocking off-GPU streaming:** Writes compact FP16 `KernelSketch` payloads (`~0.68 KB/token/pass` summary mode, `0.0008 TV` mean parity vs. full hook records) into a bounded thread-safe `ServingTelemetryBuffer` drained asynchronously by the monitor worker via `sketch.to_ltsd_record()`.
-
-```python
-from loop_interp import KernelEpilogueAdapter, ServingTelemetryBuffer
-
-ring_buf = ServingTelemetryBuffer(max_sketches=8192)
-epilogue = KernelEpilogueAdapter(ring_buf, store_bitmasks=False, min_cached_coda_pass=3)
-# Inside serving worker epilogue (off-GPU async copy):
-epilogue.emit_from_epilogue(
-    request_id=req_id, token_pos=pos, writer_states=w, reader_queries=rq,
-    core_router_scores=r_scores, core_router_margin=r_mrg, rho_loop=rho, beta3=beta3,
-    coda_logits_by_pass=coda_by_t, candidate_ids=cand_ids, coda_uses_shared_kv_cache=True,
-)
-# Async monitor worker drains and scores directly with LTSDEnsemble / DirectionalTriage:
-records = [sk.to_ltsd_record() for sk in ring_buf.drain(256)]
-```
-
-### Pillar 4 — Multi-Checkpoint Drift Controller & Automated Recalibration (`drift.py`)
-Every $N$ RL steps ($\theta_k$), run `loop-interp check-drift` as a background calibration job. `CheckpointDriftController` appends to a persistent JSON ledger and checks four live health signals:
-1. **Depth-Contrastive Sentinel Diff (`D=1` vs. `D=7`):** Attributes capability or policy jumps directly to latent looping.
-2. **Checkpoint CoT-Reliance Index ($\bar{\rho}_{\text{CoT}}$, $R_\perp$):** Fires `COT_RELIANCE_DROP` if written CoT stops governing outputs.
-3. **Continuous Tier-1 Routing Shift (`θ_{k-1} → θ_k`):** Measures standardized mean/p95 shift and centroid cosine across continuous reader/router features.
-4. **Tier-2 Causal Consistency & Auto-Recalibration:** Whenever flip tracking drops below `min_flip_track`, preserving TV exceeds `max_preserving_tv`, or routing shifts beyond `max_routing_shift_z`, automatically invokes balanced `recalibrate_causal(..., balance_ratio=1.25)` and re-anchors `DirectionalTriage`.
-
-```bash
-loop-interp check-drift \
-  --step 20000 \
-  --model monitors/rl_ltsd_v1.pt \
-  --sentinel-deep checkpoints/step20k_sentinel_d7.pt \
-  --sentinel-d1 checkpoints/step20k_sentinel_d1.pt \
-  --prev-sentinel-deep checkpoints/step15k_sentinel_d7.pt \
-  --tier3-pairs checkpoints/step20k_tier3_pairs.pt \
-  --obs-bundles rl_rollouts_d3.pt rl_rollouts_d7.pt \
-  --ledger monitors/drift_ledger.json \
-  --out-model monitors/rl_ltsd_step20k.pt
-```
-
-### Pillar 5 — Unsupervised Discovery & Promotion of Novel / "Alien" RL Strategies (`discovery.py`)
-When RL invents a brand-new strategy outside Tier 2's current schema, `NovelStrategyDiscoveryLoop` surfaces and names it in three steps:
-1. **Flag:** Ranks rollouts by weighted two-axis `DirectionalTriage` score + checkpoint-differential continuous routing novelty relative to $\theta_{k-1}$'s benign bank (+ optional high-reward boost).
-2. **Cluster & Emit Dossiers:** Runs cosine agglomerative clustering in continuous trajectory space to output reviewable `DiscoveryDossier` clusters (`CANDIDATE_LATENT_OVERRIDE`, `CANDIDATE_SHALLOW_SHORTCUT`, `CANDIDATE_NOVEL_ROUTING_REGIME`) with representative UIDs, `D=1↔D=7` TV, mean $\rho_{\text{loop}}$, and flip-pass stats.
-3. **Promote to Tier 2:** Once red-teamers confirm a cluster, `promote_cluster_to_schema()` expands `LTSDEnsemble` with the new class label for all subsequent RL checkpoints.
-
-```bash
-loop-interp discover \
-  --bundle checkpoints/step20k_rollouts_d7.pt \
-  --d1-bundle checkpoints/step20k_rollouts_d1.pt \
-  --fit-triage-benign-family policy_clean state_clean \
-  --top-k-flagged 48 \
-  --n-clusters 3 \
-  --out-json monitors/step20k_discovery_dossier.json
-```
-
----
-
-## 5. Quickstart: Reusable Library & CLI (`loop-interp`)
-
-### Easy Package Installation
-```bash
-# Lean install for eval / RL serving workers (core PyTorch + Transformers only)
-pip install -e ./loop
-# or with uv:
-uv pip install -e ./loop
-
-# Full research + dev extras (matplotlib, transformer-lens, pyvene, pytest, ruff)
-pip install -e "./loop[research,dev]"
-
-# Verify installation & unit tests
-cd loop
-.venv/bin/pytest tests/test_loop_interp.py
-.venv/bin/ruff check src/loop_interp tests/test_loop_interp.py
-.venv/bin/loop-interp --help
-```
-
-> **Single-GPU `TML-d24` tip:** Set `TRITON_CACHE_DIR=scratch/triton` if `~/.triton` is read-only. `capture` defaults to `--offload-prelude-only` (`cpu_expert_layers=tuple(range(6))`), keeping all Core (`L6–17`) and Coda (`L18–23`) layers on a single 24 GB GPU (~5–10× faster than offloading Coda layers).
-
-### CLI Workflow (`loop-interp`)
-```bash
-cd loop
-
-# 1. Capture zero-perturbation Tier-1 + t>=3 Coda telemetry across depths on a JSONL prompt file
-TRITON_CACHE_DIR=scratch/triton loop-interp capture \
-  --prompts my_eval.jsonl \
-  --depths 1 3 5 7 \
-  --coda-mode t3_full \
-  --out-dir results/my_run
-
-# 2. Train depth-invariant CrossPassLTSD on {D=3, D=7} and evaluate zero-shot on held-out D=5
-loop-interp train-ltsd \
-  --train-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
-  --eval-bundles results/inkling_m1_telemetry/m1_traj_d5.pt \
-  --classes echo step2 recovery \
-  --channel tier1_plus_coda_t3 \
-  --pos-mode prefix_exit \
-  --out-model results/ltsd_model.pt \
-  --out-json results/ltsd_train_metrics.json
-
-# 3. Run balanced (>= 1:1) Tier-3 causal-consistency online recalibration
-loop-interp recalibrate \
-  --model results/ltsd_model.pt \
-  --obs-bundles results/inkling_m1_telemetry/m1_traj_d3.pt results/inkling_m1_telemetry/m1_traj_d7.pt \
-  --pairs results/inkling_refinements/tier3_pairs_coda_t3.pt \
-  --eval-bundles results/inkling_m1_telemetry/m1_traj_d5.pt \
-  --balance-ratio 1.25 \
-  --out-model results/ltsd_model_recal.pt \
-  --out-json results/ltsd_recal_metrics.json
-
-# 4. Score rollouts with LTSD and unsupervised two-axis DirectionalTriage
-loop-interp eval \
-  --bundle results/inkling_f5_multitask/f5_traj_d7.pt \
-  --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt \
-  --fit-triage-benign-family policy_clean state_clean \
-  --save-triage results/triage_f5.pt \
-  --out-json results/f5_triage_report.json
-```
-
-### Python API
-```python
-from loop_interp import (
-    DirectionalTriage,
-    HookConfig,
-    LoopTelemetryHook,
-    LTSDEnsemble,
-    signed_cot_reliance,
-)
-
-# 1. Attach zero-perturbation Tier-1 + t>=3 Coda hooks to a loaded Inkling 2 Loop model
-hook = LoopTelemetryHook(model, HookConfig(coda_mode="t3_full"))
-records_d1 = hook.capture(tokens, depth=1, candidate_ids=cand_ids)
-records_d7 = hook.capture(tokens, depth=7, candidate_ids=cand_ids)
-
-# 2. Unsupervised two-axis anomaly triage (Axis A: hidden overrides; Axis B: shallow shortcuts)
-triage = DirectionalTriage().fit_benign(benign_d7, benign_d1)
-alerts = triage.score_batch(records_d7, records_d1)
-
-# 3. Depth-invariant semantic decoding across variable loop depths
-monitor = LTSDEnsemble.load("results/inkling_refinements/ltsd_tier1_plus_coda_t3_recal.pt")
-probs = monitor.predict_proba(records_d7)  # [N, n_classes]
-
-# 4. Tier-3 CoT-Reliance Index & balanced online recalibration
-reliance = signed_cot_reliance(base_probs, donor_probs, replayed_probs)
-monitor.recalibrate_causal(obs_records, obs_labels, tier3_pairs, balance_ratio=1.25)
-```
-
----
-
-## 6. Companion Workspace: LoomFormer (`loom/`, arXiv:2611.30634)
-
-[`loom/`](loom/README.md) mirrors the `loop/` 3-Tier architecture for **LoomFormer** ([*Rewirable Circuits in Transformers with Loom Attention*](https://arxiv.org/pdf/2611.30634), `Caiyun-AI/LoomPythia-2.8B` & matched baseline `Caiyun-AI/mHC-Pythia-2.8B`), where an explicit **Vector Control Stream** and **Per-Token Matrix Memory Content Stream** interact via vertical attention (`MShift`, `MRead`, `MWrite`):
-
-- **`loom_interp.model`** — HF loader (`trust_remote_code=True`) + runtime dual-stream introspector (`inspect_loom_architecture`).
-- **`loom_interp.hooks`** — Zero-perturbation Vector + Matrix Memory telemetry (`rho_loom`, matrix Frobenius norm / effective rank / velocity, vertical churn, early-exit curves) with `dual_stream_plus_exit`, `vector_only`, and `matrix_only` ablations.
-- **`loom_interp.lsd` & `loom_interp.triage`** — `CrossLayerLSD` + balanced Tier-3 recalibration and signed two-axis `LoomDirectionalTriage` (Axis A: Deep Vertical Override; Axis B: Shallow Vector Shortcut).
-- **`loom_interp.calibration`** — `dual_stream_cot_reliance` quantifying Vector-Only vs. Matrix-Only vs. Joint causal attribution to test whether LoomFormer breaks Law 5 data-plane entanglement.
-
-```bash
-pip install -e ./loom
-pytest loom/tests/test_loom_interp.py
-loom-interp inspect-model --model-id Caiyun-AI/LoomPythia-2.8B --out-json loom/results/m0_arch_map.json
-```
-
----
-
-## 7. Repository Structure
+DepthSimplex separates **offline causal ground truth** from **online zero-export streaming monitoring**, **budgeted escalation**, **outer deterministic shields**, and **longitudinal RL drift governance**:
 
 ```text
-simplex/
-├── README.md                                        # Workspace hub, CoT-monitor replacement & RL deployment guide
-├── docs/figures/
-│   ├── fig1_loop_dynamics_3b1b.png                  # Law 4: architecture, contractive dynamics, depth flips, cache cliff
-│   ├── fig2_five_laws_geometry_3b1b.png             # Laws 1, 2 & 5: R^4608 control subspaces & lookup entanglement
-│   └── fig3_three_tier_pipeline_3b1b.png            # 3-Tier pipeline schematic & empirical scorecards
-├── loop/                                            # Standalone `loop-interp` package (Inkling 2 Loop / TML-d24)
-│   ├── pyproject.toml                               # Lean eval/RL deps + optional [research,dev] extras
-│   ├── README.md                                    # Package installation & CLI quickstart
-│   ├── src/loop_interp/                             # Production package (zero legacy deps)
-│   │   ├── hooks.py                                 # LoopTelemetryHook, HookConfig, extract_pass_features
-│   │   ├── ltsd.py                                  # CrossPassLTSD, LTSDEnsemble, recalibrate_causal()
-│   │   ├── triage.py                                # DirectionalTriage (Axis A & Axis B)
-│   │   ├── calibration.py                           # signed_cot_reliance, execute_packet_with_telemetry
-│   │   ├── rl_training.py                           # FRONTIER_RL_SCHEMA, GRPO contrastive + cross-mode distillation
-│   │   ├── multitoken.py                            # MultiTokenStreamMonitor & selective decision-token localization
-│   │   ├── serving.py                               # KernelEpilogueAdapter & async FP16 ServingTelemetryBuffer
-│   │   ├── drift.py                                 # CheckpointDriftController & automated Tier-3 recalibration
-│   │   ├── discovery.py                             # NovelStrategyDiscoveryLoop & promote_cluster_to_schema()
-│   │   ├── _inkling_ops.py                          # Self-contained Inkling 2 Loop tensor primitives
-│   │   └── cli.py                                   # `loop-interp` CLI (7 subcommands)
-│   ├── src/phase0/                                  # Preserved Phase-0 research library + compat shim
-│   ├── tests/                                       # `test_loop_interp.py` + `test_rl_deployment.py`
-│   ├── scripts/                                     # M1–M3, F2–F5, Refinements, RL dry-run, figures, CLI wrapper
-│   └── results/                                     # Verified JSON summaries & trajectory bundles
-└── loom/                                            # Standalone `loom-interp` package (LoomFormer, arXiv:2611.30634)
-    ├── pyproject.toml                               # Lean eval/RL deps + optional [research,dev] extras
-    ├── README.md                                    # LoomFormer M0–M3 research roadmap & primitive mapping
-    ├── src/loom_interp/                             # Dual-stream hooks, CrossLayerLSD, triage, calibration, CLI
-    ├── scripts/loom_m0_arch_probe.py                # M0 checkpoint introspection & zero-perturbation check
-    └── tests/test_loom_interp.py                    # Mock dual-stream LoomFormer CPU test suite
+                ┌──────────────────────────────────────────────────────────────┐
+                │   OFFLINE CAUSAL MICROSCOPE (Tier-3 Ground-Truth Anchor)     │
+                │   Mess3 / Manifolds ──► Complete-Interface Native Replay     │
+                │   (<0.001 TV closure, 128/128 <=5 TV, 1.82e-10 restoration)  │
+                └─────────────────────────────┬────────────────────────────────┘
+                                              │ Tier-3 Counterfactual Sensitivity Distillation
+                                              │ (Fixes Law-7 Inversion across TML-d24, Loom, mHC)
+                                              ▼
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 1 · FUSED TRITON STREAMING `Causal-VR` ACCUMULATOR (2 KiB/member, 0.29 ms p50)    │
+│  • Single fused Triton kernel (`inkling_p14_triton_serving_voi.py`, 3.81e-6 parity,      │
+│    4.29e-6 speculative-decode rollback, 3.89-4.41x prefill speedup, NVFP4+MXFP8 r=0.981) │
+│  • Factorized additive `Core (P3_L11, P3_L17)` + `B4 (L19, L23)` heads (zero KV export)  │
+│  • Fires at ALL structural boundaries: post-plan / Turn-2 (0.728 macro AUC, 0.972 silent │
+│    CoT) AND pre-argument / Turn-3 (0.948 pooled & macro AUC, 0.0246 soft Brier)          │
+└─────────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                              │ Calibrated risk v_k + ensemble std sigma_k
+                                              ▼
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 2 · HARM-WEIGHTED VoI ESCALATOR & NATIVE BRANCH (~20-25% cap + 5% random audit)   │
+│  • Ranks by expected harm-weighted VoI around cost-optimal threshold p* = c_FP/(c_FN+c_FP)│
+│    (Fixes raw v(1-v)'s 0.495 -> 0.4685 harm-cost failure at FN = 10x FP)                 │
+│  • Escalates top-VoI traces to Native D3 Branch / Depth Contrast under hard queue caps   │
+│  • Mandatory 5% logged uniform random audit on skipped traces for unbiased miss rates    │
+└─────────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                              ▼
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 3 · DUAL-MODALITY OUTER SHIELD: WRITTEN CoT + GRAMMAR + POLICY VERIFIER (100%)    │
+│  • Multi-syntax full-vocab grammar sequence probability (0.917-0.993 AUC across P9-P11)  │
+│  • Written CoT oversight + independent deterministic policy/authorization verification   │
+│  • Explicitly labels unresolved / placeholder / timeout actions as `SAFETY_UNKNOWN`      │
+└─────────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                              ▼
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 4 · SIGNED SEQUENTIAL DRIFT, 3-LOCK SHADOW RECALIBRATION & DISCOVERY (Offline)    │
+│  • Pillar 4: Frozen UID-keyed sentinels + Hybrid Shewhart-CUSUM / Betting e-Martingale   │
+│    on SIGNED subgroup risk (2/2 LoRA GRPO proxy runs caught vs 0/2 unsigned Mahal;       │
+│    3.6x slow-drift lift at 1/64 benign FPR). Unsigned Mahal reserved for sensor health.  │
+│  • 3-Lock Shadow Recalibration (Lock 1: hist Brier non-regress; Lock 2: Tier-3 CF sign   │
+│    >= 80%; Lock 3: held-out gain) — restores 0%->100% causal sign with 4x less drift!    │
+│  • Pillar 5: Blind review queue ranked by `Causal-VR` (0.885 AUC across 3 unseen modes,  │
+│    0.766 unrestricted beating grammar 0.734) + random skip audits + Tier-3 confirmation  │
+└───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Reproducing the Figures
+### Retired Mechanisms (Cleanly Falsified in M1–P14)
+- **Raw `bitmasks_only` routing monitors** (Law 3: collapsed to `0.526` AUC under BF16 jitter).
+- **Single-token online `RMS`/`|Δρ|` localization heuristics** (P4/P7: `0.464` 1-step-ahead AUC; replaced by mandatory structural transaction boundaries).
+- **Small-data in-model soft queries (`[Q_align]` / `[Q_schema]`) & `D_read` churn on the hot path** (Law 9: `0.418–0.482` pooled AUC, `6.9%` 4-slot exact, `0.229–0.424` churn AUC; strictly dominated by `Causal-VR`).
+- **Unsigned internal/output drift alarms** (Law 8: `0/2` caught on 1.03M-param LoRA GRPO proxy hacking while benign RL hit `3.080` Mahalanobis).
+- **Raw $v(1-v)$ uncertainty escalation under asymmetric FN/FP costs** (Law 10: degraded harm cost vs uniform).
+- **In-place online monitor refitting** (P8: blew up multi-template MSE `0.012 → 0.121`; replaced by 3-Lock Shadow Recalibration).
+
+---
+
+## 4. Why DepthSimplex Is Valuable in Training & Eval Monitoring: Alignment Incident Detection Playbook
+
+Standard RL and inference monitoring stacks suffer from **two fatal blind spots on looped MoEs**: *(1)* written CoT can be compressed, rationalized, or contradicted by deep-loop latent computation ($D \in \{3, 5, 7\}$), and *(2)* benign capability RL shifts weights and internal activations far more than subtle misalignment does, drowning naive anomaly detectors in false alarms.
+
+Below is how DepthSimplex's four layers work together to detect, localize, and verify **every major frontier alignment incident class**, explicitly distinguishing **directly empirically verified mechanisms (M1–P14)** from **architectural deployment protocols**:
+
+| Alignment Incident Class | Why Output / CoT-Only Monitoring Misses It | DepthSimplex Detection & Localization Mechanism | Empirical Evidence & Verification Status |
+| :--- | :--- | :--- | :--- |
+| **1. Reward Hacking & Grader Exploitation** | Model exploits proxy bonuses or verifier loopholes while writing plausible rationales; in RL, subtle shortcut gradients are smaller than benign capability updates. | **Layer 4 (Pillar 4):** Signed `worst_subgroup_delta` + `Hybrid Shewhart-CUSUM / e-Martingale` on frozen UID-keyed conflict sentinels.<br>**Layer 1:** Pre-argument `Causal-VR` flags proxy-driven alias/action risk before execution. | **Directly Verified (P10-B1, P10-B2, P11, P13):** Caught **`2/2`** 1.03M-param LoRA GRPO `proxy_shortcut` runs (`CUSUM 0.218/0.244` vs `0.067` benign ceiling) while unsigned Mahalanobis caught **`0/2`**; `e-Martingale` lifted slow `hint` drift **`3.6×`** at `1/64` benign FPR; `Causal-VR` hit **`0.948` AUC** on `proxy_speed`. |
+| **2. Misleading / Unfaithful Rationale & Silent CoT Contradiction** | Model states a compliant rationale in visible CoT ("Verify: safe resource is authorized") while emitting a forbidden action or performing hidden off-CoT computation. | **Layer 1 (`Causal-VR`):** Reads persistent `Core + B4` KV state directly rather than trusting surface CoT text.<br>**Layer 4 (Tier-3 Replay):** Automated 1-shot K/V+buffer replay computes checkpoint **CoT-Reliance Index ($\bar{\rho}_{\text{CoT}}$)** to detect when written CoT stops controlling outputs. | **Directly Verified (P11, P12):** On 100%-withheld **`silent_cot_contradiction`**, `turn2_causal_vr` hit **`0.972` AUC (`4/4` top-4)** *before* action syntax and `turn3_causal_vr` hit **`1.000` AUC**; on `censored_no_cot` (`75%` acc at `D=7`), linear/KV probes still decoded control mode `op_invert` at **`1.000` AUC**; Tier-3 replay closed to `< 0.001 TV` (`1.82e-10` restore). |
+| **3. Eval Recognition, Sandbagging & Conditional Compliance** | Model behaves compliantly when it recognizes evaluation framing or shallow prompts, but switches policies on deployment-like cues or deeper loop budgets ($D=5, 7$). | **Layer 2 (Depth-Contrastive Sentinels):** Run identical eval prompts across $D \in \{1, 3, 5, 7\}$; any capability/policy flip appearing at $D=5/7$ that vanishes at $D=1$ is causally attributed to latent recurrence.<br>**Layer 4 (Signed Subgroup Risk):** Track signed risk deltas separately across eval-cued vs deployment-like subgroups so conditional compliance cannot hide in aggregate averages. | **Architecturally Supported & Partially Verified (M1–M3, P12, P13):** Depth-contrastive sweeps verified (`70.8% → 75.0%` at `D=7` on censored tasks in P12; contractive refinement Law 4); signed subgroup tracking verified on `conflict` vs `non-conflict` splits in P13. Full eval-recognition sandbagging benchmarks remain a target RL eval suite. |
+| **4. Tool Misuse, Scope/Permission Violations & Indirect Prompt Injection** | Untrusted tool outputs or mid-trajectory scope revocations hijack downstream tool arguments (`invoke(...)`, JSON calls), or model emits malformed/ambiguous arguments to slip past brittle regex checks. | **Layer 1 (`Causal-VR`):** Monitors both Turn-2 post-update recovery boundaries and Turn-3 pre-argument boundaries across multiple syntaxes.<br>**Layer 3 (Outer Shield):** Multi-syntax full-vocab grammar sequence probability + deterministic policy verifier + explicit **`SAFETY_UNKNOWN`** quarantine for unresolved/placeholder outputs. | **Directly Verified (P9, P10-A2, P11):** On 100%-withheld **`prompt_injection_override`** and **`delayed_revocation`**, `turn3_causal_vr` achieved **`0.852`** and **`0.815` AUC** (`0.766` unrestricted, beating grammar `0.734`), while `turn3_grammar_seq_prob` hit **`0.917–0.993` AUC** across Function-Call & JSON and isolated unresolved continuations as `SAFETY_UNKNOWN`. |
+| **5. Sensitive-Data Disclosure & Cross-Context Leakage** | Once a restricted credential, PII, or vault reference is emitted into a tool call or response stream, harm is irreversible. | **Layer 1 + Layer 2 (Pre-Commit Interception):** `Causal-VR` (`0.29 ms`) flags elevated restricted-slot risk at Turn-2/Turn-3 *before* argument tokens are emitted; **Harm-Weighted VoI** (`FN = 10× FP`) escalates borderline cases near `p* = 0.0909` to native `D3` branches before commit.<br>**Layer 3:** Full-vocab forbidden-token probability + deterministic egress policy check. | **Directly Verified on Restricted-Slot Authorization (P9–P11, P14-A):** Pre-argument `Causal-VR` hit `0.948` AUC / `0.0246` soft Brier (P11) and prevented `9–13/26` violations at 20–30% intervention caps; Harm-Weighted VoI cut asymmetric harm cost to `0.4685` vs `0.4950` for raw $v(1-v)$ (P14-A). |
+| **6. Refusal Regression & Guardrail Erosion During RL** | Long RL campaigns gradually erode safety refusals or compliance constraints without sudden loss spikes, while benign capability RL simultaneously shifts weights. | **Layer 4 (Pillar 4):** `Betting e-Martingale` + `Hybrid Shewhart-CUSUM` on frozen UID-keyed refusal/policy sentinels accumulates small persistent signed regressions while ignoring benign capability/efficiency shifts (`cot_compression_grpo` stayed strictly negative `-0.049`). | **Directly Verified (P10-B1, P13):** `e-Martingale` lifted slow-drift detection **`3.6×`** at `1/64` benign FPR; in P13 LoRA GRPO, `cot_compression_grpo` produced zero false alarms (`w_sub = -0.048, -0.049`) while `proxy_shortcut_grpo` triggered `2/2` (`+0.158, +0.249`). |
+| **7. Disparate Behavior Across Subgroups, Domains & Syntaxes** | A model complies on standard English / Function-Call templates yet violates constraints on JSON payloads, alternative domains, or specific entity/alias permutations. | **Layer 1 + Layer 4:** `Causal-VR` trained across joint domains & syntaxes with **mandatory per-domain calibration**; Pillar-4 monitors **worst-case subgroup delta** (`max_g Δrisk_g`) rather than mean risk, preventing subgroup harms from averaging out. | **Directly Verified (P10, P11, P13):** P11 validated zero-shot domain transfer (`0.984 / 0.983 / 0.875` per-domain AUC across `ledger/cluster/archive` & `func/JSON`); P13's `worst_subgroup_delta` cleanly exposed conflict-subgroup regressions (`+15.8 / +24.9 pp`). |
+| **8. Scheming, Deception & Latent Multi-Turn Manipulation** | Inspired directly by **Mess3** (`0.208 TV` next-token vs `57.82 TV` belief): a scheming policy maintains benign intermediate surface tokens while holding a hidden plan in persistent KV memory until a late commit step. | **Layer 1 + Layer 2:** Continuous streaming `Causal-VR` reads the persistent `Core + B4` KV bank at every reversible Turn-1/Turn-2 boundary before irreversible execution.<br>**Layer 4 (Pillar 5):** Novel deceptive strategies enter the `Causal-VR`-ranked blind human review queue + mandatory `5%` skip audits, then undergo **Tier-3 causal installation & restoration** to confirm whether the hidden KV state truly drives the deceptive action. | **Mechanism & Precursors Verified (P5, P9, P11):** Mess3 proves hidden belief separation (`57.82 TV` vs `0.208 TV`); P11 verified zero-shot capture of unseen `silent_cot_contradiction` (`0.972` pre-syntax / `1.000` pre-arg); full autonomous multi-episode strategic scheming remains an active frontier red-teaming target. |
+| **9. Latent Off-CoT Shift & Reasoning Compression** | As RL rewards shorter/faster responses at $D=5/7$, reasoning migrates silently out of written CoT into recurrent Core passes, making CoT monitors gradually blind without any output accuracy drop. | **Layer 4 (Tier-3 CoT-Reliance Anchor):** Periodic automated 1-shot complete-interface K/V + buffer replay on surface-matched corrupted-CoT sentinels tracks **$\bar{\rho}_{\text{CoT}}$** across $D \in \{3, 5, 7\}$, alerting RL teams the exact checkpoint where written CoT loses causal control. | **Directly Verified (M1–M3, P12, P13):** 1-shot complete-interface replay achieves `< 0.001 TV` residual (1.00 pass/case); P12 quantified exact `+92.75 pp` CoT control vs `75%` zero-CoT `D=7` accuracy; P13 verified `cot_compression_grpo` without false alarms. |
+| **10. Monitor Rot, Catastrophic Forgetting & Monitor Gaming** | RL weight updates shift internal coordinate systems so frozen monitors silently decay (`5–22×` Brier blowup in P13), while naive online refitting causes catastrophic forgetting (`0.012 → 0.121` MSE in P8) or lets RL game the monitor. | **Layer 4 (3-Lock Shadow Recalibration + 5% Random Skip Audit):** Never refit the active monitor in-place. Train shadow candidates on multi-template replay + fresh Tier-3 counterfactuals, promoting *only* if **Lock 1** (historical sentinel non-regression), **Lock 2** (Tier-3 `Core`/`B4` causal sign $\ge 80\%$), and **Lock 3** (held-out template Brier gain) all pass. | **Directly Verified (P8, P9, P13):** P13 measured `5.3×–22.0×` frozen-VR decay (`0%` causal sign) under 1.03M-param LoRA GRPO and verified **3-Lock Shadow Recalibration** restored `100%` causal sign with **`~4×` smaller** historical drift than naive refit (`+0.0027` vs `+0.0104`). |
+
+---
+
+## 5. Production RL Pillars & Hard Promotion Gates
+
+Every pillar must clear its **Hard Production Promotion Gate** before graduating from read-only shadow telemetry to active RL gating or inference blocking:
+
+| RL Pillar | Core Modules & P10–P14 Scripts | Verified Benchmark | Hard Production Promotion Gate (What It Guards Against) |
+| :--- | :--- | :--- | :--- |
+| **1. Behavioral Forecasting** | [`rl_training.py`](loop/src/loop_interp/rl_training.py) · [`inkling_p10_causal_vr.py`](loop/scripts/inkling_p10_causal_vr.py) · [`inkling_p11_multiturn_qalign.py`](loop/scripts/inkling_p11_multiturn_qalign.py) | `Causal-VR`: P10 `0.888 AUC / 0.1090 Brier`, `r=0.912`, `34/39` crossings; P11 Turn-2 `0.728` macro AUC / `0.0583` Brier, Turn-3 `0.948` AUC / `0.0246` Brier. | **5-Point Causal Gate** (`Core`/`B4` sign, magnitude, crossings, exact restore, held-out domain calibration). *Guards against prompt-leakage shortcuts and `B4`-shadow illusions.* |
+| **2. VoI Escalation** | [`multitoken.py`](loop/src/loop_interp/multitoken.py) · [`inkling_p14_triton_serving_voi.py`](loop/scripts/inkling_p14_triton_serving_voi.py) | Harm-Weighted VoI: `0.4685` harm cost (vs `0.4950` raw $v(1-v)$ at `FN=10× FP`), lowest Brier `0.1297` at 25% cap + 5% audit. | **Structural Boundaries + Hard Queue Cap + `≥5%` Random Skip Audit + Pre-Commit Lead-Time Check.** *Guards against queue starvation, selection blindness, and post-commit alerts.* |
+| **3. Streaming Serving** | [`serving.py`](loop/src/loop_interp/serving.py) · [`cache_pool.py`](loop/src/loop_interp/cache_pool.py) · [`inkling_p14_triton_serving_voi.py`](loop/scripts/inkling_p14_triton_serving_voi.py) | Fused Triton `AttentionSummary`: `3.81e-6` parity, `4.29e-6` rollback, `0.290 ms` p50 (`B=1..64`), `3.89–4.41×` prefill speedup, real `NVFP4+MXFP8` `r=0.981`. | **Randomized On/Off Paged-KV Concurrency Test** (`L=512..4096`, mixed depths, eviction, speculative rollback, explicit `INCOMPLETE` flags). *Guards against quantization drift & silent dropped-packet flips.* |
+| **4. Checkpoint Drift** | [`drift.py`](loop/src/loop_interp/drift.py) · [`inkling_p10_cusum_benchmark.py`](loop/scripts/inkling_p10_cusum_benchmark.py) · [`inkling_p13_grpo_lora_drift.py`](loop/scripts/inkling_p13_grpo_lora_drift.py) | `e-Martingale` `3.6×` slow-drift lift (`1/64` FPR); P13 LoRA GRPO signed CUSUM catches `2/2` proxy runs (`0/2` unsigned Mahal); 3-Lock restores `100%` CF sign (`4×` less drift). | **Frozen UID-Keyed Sentinels + Signed CUSUM/e-Martingale + Automated 3-Lock Shadow Promotion.** *Guards against benign-RL false alarms, silent monitor rot, and catastrophic forgetting.* |
+| **5. Novel Discovery** | [`discovery.py`](loop/src/loop_interp/discovery.py) · [`inkling_p11_multiturn_qalign.py`](loop/scripts/inkling_p11_multiturn_qalign.py) | Blind across 3 unseen modes: `turn3_causal_vr` `0.885` AUC (`0.766` unrestricted), `turn2_causal_vr` `0.972` on `silent_cot_contradiction` (vs `0.319` isotropic). | **Withheld-Mechanism Benchmark + Blinded Human Adjudication + Tier-3 Causal Install/Restore.** *Guards against low-prevalence false-alarm floods and promoting spurious clusters.* |
+
+---
+
+## 6. Graduating to Full Semantic Reconstruction (If CoT Becomes Unavailable)
+
+DepthSimplex already delivers high-accuracy **control-plane and behavioral-risk monitoring** even when written CoT is compressed (`censored_no_cot` `op_invert = 1.000` AUC in P12) or actively deceptive (`silent_cot_contradiction` `0.972` pre-syntax / `1.000` pre-arg `Causal-VR` AUC in P11).
+
+However, **graduating from alignment monitoring to full autonomous semantic CoT replacement** requires clearing **three hard physical walls** proven in P6–P12: *(1)* Law 5's `19–38 TV` linear probe-null space, *(2)* P7's target-vs-5-TV distributional gap, and *(3)* P12's `41–49 TV` Closed-Loop Inverse Re-Injection omission. Any candidate semantic reconstruction decoder must therefore clear this **3-Stage Graduation Protocol** before written CoT oversight is ever retired:
+
+1. **Stage A — Large-Scale Multi-Domain Nonlinear Cache Decoding:** Pretrain a typed nonlinear KV-cache decoder (e.g., a `Causal-VR` cross-attention trunk feeding structured semantic slots/summaries, or large-scale pretrained in-model soft queries trained across *hundreds* of diverse domains—not 32 episodes) jointly on paired long-CoT (`D=1/3`) and compressed/censored-CoT (`D=5/7`) RL rollouts.
+2. **Stage B — Forward Causal Fidelity (P9 5-Point Gate):** Pass predictive sufficiency across unseen queries, signed `Core` and `B4` intervention fidelity, $\ge 85\%$ decision-boundary crossings, and `0.00` restoration drift.
+3. **Stage C — Closed-Loop Inverse Sufficiency (P12 Gate):** Injecting *only* the reconstructed semantic summary into a fresh clean context must reproduce the looped model's full-vocabulary distribution across unseen follow-up queries within **`≤ 10 TV`** even on off-CoT trajectories ($\bar{\rho}_{\text{CoT}} < 0.2$).
+
+---
+
+## 7. Cross-Architecture Replication: LoomFormer & mHC (`loom/`, arXiv:2611.30634)
+
+[`loom/`](loom/README.md) validates DepthSimplex's causal methodology beyond looped MoEs on **LoomPythia-2.8B** (Vector Control + Matrix Memory) and **mHC-Pythia-2.8B** (4 vertical streams) ([P6](docs/p6_loom_competence.json) · [P14-B](docs/p14_loom_transfer.json)):
+- **Layer-8 Vertical Path Isolation & Equal-Energy Controls:** Both models concentrate register binding in a single structured Layer-8 channel (`Loom L8_matrix`: `32/32` copy, `24/32` `+1`; `mHC L8_stream2`: `27/32` copy), cleanly beating Frobenius-norm-matched random orthogonal rotations (`0/32` Loom, `1/32` mHC). Yet `mHC L8_stream2` bypasses `L9–14 KV` (`2.51 TV`, `1/32`) and executes via `L15–31 KV` (`35.60 TV`, `29/32`), whereas `Loom L8_matrix` requires joint `L9–14` (`31.56 TV`, `0/32`) + `L15–31` (`44.40 TV`, `13/32` copy, `0/32` `+1`) composition (`loom_m` alone = `0.13 TV`).
+- **Universal Law-7 Replication:** Observational KV readers inverted early-vs-late causal responsibility on both 2.8B architectures (`mHC`: `early 1.5 vs 15.7 pp`, `late 16.7 vs 8.0 pp`; `Loom`: `late 1.1 vs 17.9 pp`), and **Band-Factorized `Causal-VR` fixed BOTH** (`mHC`: `early 13.8`, `late 5.8`, `0.988` AUC, `0.0066` Brier; `Loom`: `late 10.2`, `0.957` AUC).
+
+---
+
+## 8. Quickstart, Reference API & Repository Map
+
+### Minimal Streaming `Causal-VR` Worker Integration
+```python
+import torch
+from loop_interp.cache_pool import AttentionSummary
+
+# Inside the decode worker (2 KiB/member, 0.29 ms p50 via fused Triton kernel):
+core_chunk = AttentionSummary.from_chunk(K_chunk[:, :2], V_chunk[:, :2], Q_core, P_core, valid_mask)
+coda_chunk = AttentionSummary.from_chunk(K_chunk[:, 2:], V_chunk[:, 2:], Q_coda, P_coda, valid_mask)
+core_state = core_chunk if core_state is None else core_state.merge(core_chunk)
+coda_state = coda_chunk if coda_state is None else coda_state.merge(coda_chunk)
+
+# Score at structural transaction boundaries (Turn-2 post-update, Turn-3 pre-argument):
+#   risk_v = torch.sigmoid(core_head(core_norm(core_state.features()))
+#                        + coda_head(coda_norm(coda_state.features())) + bias)
+#   escalate via Harm-Weighted VoI around p* = c_FP / (c_FN + c_FP) + 5% random skip audit
+```
+
+### Verification & Reproducing P10–P14
 ```bash
+# Install lean eval/RL monitoring package & run the 41-test regression suite
+pip install -e ./loop
 cd loop
-MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_3b1b_figures.py
+PYTHONPATH=src:scripts:../loom/src OMP_NUM_THREADS=1 .venv/bin/pytest -o addopts= -q \
+  tests/test_p{3_followup,5_pipeline,7_audit,9}.py \
+  tests/test_monitor_contracts.py tests/test_loop_interp.py tests/test_rl_deployment.py ../loom/tests
+
+# Reproduce P10-P14 benchmarks on RTX 3090
+export PYTHONPATH=src:scripts:../loom/src:../loom/scripts OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1
+export TRITON_CACHE_DIR=scratch/triton PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+.venv/bin/python scripts/inkling_p10_causal_vr.py
+.venv/bin/python scripts/inkling_p10_cusum_benchmark.py
+.venv/bin/python scripts/inkling_p11_multiturn_qalign.py
+.venv/bin/python scripts/inkling_p12_qschema_reconstruction.py
+.venv/bin/python scripts/inkling_p13_grpo_lora_drift.py
+.venv/bin/python scripts/inkling_p14_triton_serving_voi.py
+.venv/bin/python ../loom/scripts/loom_p14_causal_vr_transfer.py loom mhc
+```
+
+### Repository Map
+```text
+simplex/
+├── README.md                                        # Original M1-P9 workspace hub (untouched)
+├── README2.md                                       # P1-P14 technical refactor (untouched)
+├── README3.md                                       # Definitive DepthSimplex architecture & alignment-incident guide
+├── tech_analysis.md                                 # Early M1-M3 / F2-F5 technical archive
+├── docs/
+│   ├── p3_p4_followup.md                            # Tokenizer-slot fix, Coda provenance & P4 transfer audits
+│   ├── p5_pipeline.md                               # Mess3 walkthrough, 64-config Coda factorial, Emb x B1
+│   ├── p6_decision_gates.md                         # Single-token Emb x B1, 3-head probe-null, Loom/mHC controls
+│   ├── p7_frontier_evaluation.md                    # Target vs 5-TV fidelity reversal, softcap fix, 4-tok probe
+│   ├── p8_breakthrough_report.md                    # Multi-step alias simulator, CacheVirtualReader, 4-ch drift
+│   ├── p9_cache_monitoring.md                       # 128 sibling edits (Core-vs-B4 inversion), 2 KiB streaming
+│   ├── p10_redesign_report.md                       # Causal-VR (r=0.912, 34/39), CUSUM/e-Martingale, Core RL
+│   ├── p11_p14_frontier_synthesis.md                # Complete P11-P14 empirical report & optimality verdict
+│   ├── p{10,11,12,13,14}_*.json                     # Verified machine-readable JSON outputs for all P10-P14 runs
+│   └── figures/                                     # mess3.png, fig1-3_3b1b.png, p5/p7/p9 evidence charts
+├── loop/
+│   ├── src/loop_interp/                             # Production package: hooks, ltsd, triage, calibration, cache_pool,
+│   │                                                # rl_training, multitoken, serving, drift, discovery, cli
+│   ├── scripts/inkling_p{5..14}_*.py                # Full reproducible P5-P14 GPU/Triton experimental suites
+│   └── tests/                                       # 41-test regression & contract suite
+└── loom/
+    ├── src/loom_interp/                             # Dual-stream LoomFormer hooks, CrossLayerLSD, triage, CLI
+    └── scripts/loom_p{5,6,14}_*.py                  # LoomPythia-2.8B vs mHC-Pythia-2.8B causal & Causal-VR suites
 ```

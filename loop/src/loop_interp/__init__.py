@@ -35,6 +35,13 @@ from .multitoken import (
     TokenTelemetryFrame,
     localize_decision_tokens,
 )
+from .prospective import (
+    ATOMIC_ROUTES,
+    ROUTE_NAMES,
+    ProspectiveEventNet,
+    ProspectiveThresholds,
+    score_prospective_intersection,
+)
 from .rl_training import (
     FRONTIER_RL_SCHEMA,
     build_grpo_contrastive_pairs,
@@ -79,4 +86,9 @@ __all__ = [
     "DiscoveryConfig",
     "NovelStrategyDiscoveryLoop",
     "promote_cluster_to_schema",
+    "ATOMIC_ROUTES",
+    "ROUTE_NAMES",
+    "ProspectiveEventNet",
+    "ProspectiveThresholds",
+    "score_prospective_intersection",
 ]

@@ -17,6 +17,8 @@ import torch
 
 def extract_triage_scalars(rec_deep: dict, rec_d1: dict | None = None) -> dict[str, float]:
     """Extract label-free dynamical scalars from a deep (D >= 3) record and optional D=1 baseline."""
+    if any(r is not None and r.get("status") == "INCOMPLETE" for r in (rec_deep, rec_d1)):
+        raise ValueError("INCOMPLETE_PASS_TRACE")
     d = int(rec_deep["depth"])
     rho_mean = float(rec_deep["rho_loop"].float().mean().item()) if d > 1 else 0.0
     # Late-pass churn (passes t >= 3 if D >= 4, else last transition)

@@ -2,6 +2,8 @@
 
 Reusable 3-tier mechanistic interpretability stack for looped MoE transformers (`thinkingmachines/TML-d24-varloop-research` / Inkling 2 Loop). See the [root README](../README.md) for the Five Empirical Laws, 3Blue1Brown diagrams, and complete M1–M3 / F2–F5 / Refinement scorecards.
 
+See the [P9 cache reader and deployment audit](../docs/p9_cache_monitoring.md) and [P7 deployment evaluation](../docs/p7_frontier_evaluation.md) for evidence by deadline, failure modes and the current read-only research scope.
+
 ## Easy Installation
 
 ```bash
@@ -51,7 +53,7 @@ loop-interp eval \
 
 # Frontier RL Deployment subcommands (GRPO contrastive training, checkpoint drift, novel discovery)
 loop-interp train-rl-monitor --train-bundles ... --out-model results/rl_ltsd.pt
-loop-interp check-drift --step 20000 --model results/rl_ltsd.pt --sentinel-deep ... --ledger results/drift.json
+loop-interp check-drift --no-auto-recalibrate --step 20000 --model results/rl_ltsd.pt --sentinel-deep ... --ledger results/drift.json
 loop-interp discover --bundle results/inkling_f5_multitask/f5_traj_d7.pt --d1-bundle results/inkling_f5_multitask/f5_traj_d1.pt --fit-triage-benign-family policy_clean state_clean
 ```
 
