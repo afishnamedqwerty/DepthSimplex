@@ -1,6 +1,6 @@
 # DepthSimplex — Mechanistic Interpretability & Frontier-Scale Monitoring Pipeline for Looped MoEs
 
-> **Definitive P1–P14 Architecture & Alignment Incident Monitoring Guide**
+> **DepthSimplex Architecture & Alignment Incident Monitoring Guide**
 > *Synthesizing fourteen progressive experimental phases (`M1–M3`, `F2–F5`, `P1–P14`) on **Inkling 2 Loop (`TML-d24`)**, **LoomPythia-2.8B**, and **mHC-Pythia-2.8B** ([P11–P14 Frontier Synthesis](docs/p11_p14_frontier_synthesis.md) · [P10 Redesign](docs/p10_redesign_report.md) · [P9 Cache Audit](docs/p9_cache_monitoring.md) · [P7 End-to-End Evaluation](docs/p7_frontier_evaluation.md) · [P5 Walkthrough](docs/p5_pipeline.md) · [Technical Archive](tech_analysis.md)).*
 
 **DepthSimplex** is a causally grounded mechanistic interpretability and alignment-monitoring framework engineered specifically for **looped Mixture-of-Experts (MoE) transformers** (models that execute variable-depth recurrent passes $D \in \{1, 3, 5, 7, \dots\}$ through shared Core weights before emitting tokens) and **dual-stream memory architectures** (`LoomFormer`, `mHC`).
@@ -222,10 +222,7 @@ export TRITON_CACHE_DIR=scratch/triton PYTORCH_CUDA_ALLOC_CONF=expandable_segmen
 ### Repository Map
 ```text
 simplex/
-├── README.md                                        # Original M1-P9 workspace hub (untouched)
-├── README2.md                                       # P1-P14 technical refactor (untouched)
-├── README3.md                                       # Definitive DepthSimplex architecture & alignment-incident guide
-├── tech_analysis.md                                 # Early M1-M3 / F2-F5 technical archive
+├── README.md                                        # DepthSimplex w P1-P14 technical and alignment-incident guide
 ├── docs/
 │   ├── p3_p4_followup.md                            # Tokenizer-slot fix, Coda provenance & P4 transfer audits
 │   ├── p5_pipeline.md                               # Mess3 walkthrough, 64-config Coda factorial, Emb x B1
