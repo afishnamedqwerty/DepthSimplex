@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "loop-interp"
-version = "0.2.0"
-description = "Scalable 3-tier mechanistic interpretability & RL monitoring for looped frontier MoE transformers (TML-d24 / Inkling 2 Loop)"
+version = "0.3.0"
+description = "DepthSimplex: Mechanistic interpretability, streaming Causal-VR RL monitoring, and causally sealed narrative auditing for looped MoE transformers"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 

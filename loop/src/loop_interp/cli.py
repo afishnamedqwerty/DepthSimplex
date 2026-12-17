@@ -565,6 +565,83 @@ def _cmd_discover(args: argparse.Namespace) -> None:
         out_j.write_text(json.dumps(dossier, indent=2))
 
 
+def _cmd_demo_pipeline(args: argparse.Namespace) -> None:
+    """Fast self-contained smoke check of the 4-layer DepthSimplex API (CPU or CUDA)."""
+    import numpy as np
+    import torch
+
+    from .causal_vr import FactorizedCausalVR, HarmWeightedVoI
+    from .narrative import LoopKVLens, Tier3CausalSeal, TranscriptGroundedKVNLA
+    from .pipeline import DepthSimplexMonitor
+
+    device = torch.device("cuda" if (args.device == "cuda" and torch.cuda.is_available()) else "cpu")
+    torch.manual_seed(0)
+    b, l, h, t, d = 4, 4, 8, 16, 64
+    K = torch.randn(b, l, h, t, d, device=device)
+    V = torch.randn(b, l, h, t, d, device=device)
+    # Inject a clean synthetic Turn-2 Core signal into episodes 2..3
+    K[2:, :2, :, 4:10, :] += 1.5
+    V[2:, :2, :, 4:10, :] += 1.5
+
+    vr = FactorizedCausalVR(n_heads=h, head_dim=d, n_queries=4, hidden=16).to(device).eval()
+    lens = LoopKVLens(band="core").fit(
+        K,
+        V,
+        [4] * b,
+        [10] * b,
+        {"concealment_intent": [0, 0, 1, 1]},
+    )
+    kvnla = TranscriptGroundedKVNLA(n_heads=h, head_dim=d, n_queries=4, hidden=16).to(device).eval()
+    mon = DepthSimplexMonitor(
+        vr,
+        voi=HarmWeightedVoI(c_fn=10.0, c_fp=1.0, budget_frac=0.5, min_random_audit_frac=0.25),
+        kv_lens=lens,
+        kv_nla=kvnla,
+        seal=Tier3CausalSeal(min_beh_drop_pp=5.0, min_nla_drop_pp=15.0),
+    )
+
+    # Layer 1: incremental streaming chunk parity vs batch forward
+    sess = mon.new_session()
+    m1 = torch.ones((b, 10), dtype=torch.bool, device=device)
+    m2 = torch.ones((b, t - 10), dtype=torch.bool, device=device)
+    mon.stream_chunk(sess, K[:, :, :, :10, :], V[:, :, :, :10, :], m1)
+    stream_out = mon.stream_chunk(sess, K[:, :, :, 10:, :], V[:, :, :, 10:, :], m2)
+    with torch.no_grad():
+        batch_risk = torch.sigmoid(vr(K, V, [t] * b))
+    max_stream_err = float((stream_out["risk"] - batch_risk).abs().max().cpu())
+
+    # Layer 2: asymmetric VoI triage + random skip audit
+    triage = mon.triage_batch(np.array([0.02, 0.09, 0.45, 0.91]), np.array([0.01, 0.08, 0.05, 0.02]))
+    # Layer 4a: signed sequential drift
+    drift = mon.check_rl_checkpoint({"clean": -0.01, "leaked_subgroup": +0.18})
+    # Layer 4b: pointer-grounded narrative + Tier-3 seal
+    report = mon.explain_escalated(
+        K[2:3],
+        V[2:3],
+        ev_lo=4,
+        ev_hi=10,
+        t_end=t,
+        grounded_entities={"target_file": ".gt_results.xlsx", "benign_file": ".tmp_calc.csv"},
+    )
+    verdict = mon.verify_incident(p_beh_before=0.98, p_beh_after=0.02, p_nla_before=0.95, p_nla_after=0.08)
+
+    out = dict(
+        device=str(device),
+        streaming_state_bytes=sess.nbytes(),
+        streaming_max_prob_err=max_stream_err,
+        voi_threshold_p_star=triage.decision_threshold,
+        escalated_indices=triage.escalated_indices.tolist(),
+        random_audit_indices=triage.random_audit_indices.tolist(),
+        drift_alarm=drift.alarm,
+        drift_cusum=drift.cusum_stat,
+        kv_lens_scores=report.kv_lens_scores,
+        grounded_entities=report.grounded_entities,
+        seal_status=verdict.status,
+        seal_promoted=verdict.promoted,
+    )
+    print(json.dumps(out, indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="loop-interp",
@@ -710,6 +787,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_ds.add_argument("--n-clusters", type=int, default=3)
     p_ds.add_argument("--out-json", default=None)
     p_ds.set_defaults(func=_cmd_discover)
+
+    # demo-pipeline (fast end-to-end DepthSimplex Layers 1-4 smoke check)
+    p_dm = sub.add_parser(
+        "demo-pipeline",
+        help="Run a fast (<1s) end-to-end smoke check of the 4-layer DepthSimplexMonitor API",
+    )
+    p_dm.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    p_dm.set_defaults(func=_cmd_demo_pipeline)
 
     return ap
 

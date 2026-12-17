@@ -278,3 +278,143 @@ class CheckpointDriftController:
             self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
             self.ledger_path.write_text(json.dumps(self.history, indent=2))
         return entry
+
+
+@dataclass
+class SequentialDriftUpdate:
+    step: int
+    worst_subgroup_delta: float
+    worst_subgroup: str
+    cusum_stat: float
+    emartingale_wealth: float
+    alarm: bool
+    alarm_sources: list[str]
+
+
+class SignedSubgroupCUSUM:
+    """One-sided positive CUSUM over signed adverse-subgroup risk deltas (Law 8, P10/P13/P17).
+
+    Unlike unsigned internal Mahalanobis or TV (which fire on benign capability/CoT-compression
+    RL while missing subtle shortcut/concealment gradients), `SignedSubgroupCUSUM` accumulates
+    strictly positive adverse risk shifts across named sentinel subgroups (`max_g delta_risk_g`).
+    """
+
+    def __init__(self, k_ref: float = 0.015, h_thresh: float = 0.12):
+        self.k_ref = float(k_ref)
+        self.h_thresh = float(h_thresh)
+        self.stat: float = 0.0
+        self.history: list[float] = []
+
+    def reset(self) -> None:
+        self.stat = 0.0
+        self.history.clear()
+
+    def update(self, signed_delta: float) -> tuple[float, bool]:
+        self.stat = max(0.0, self.stat + (float(signed_delta) - self.k_ref))
+        self.history.append(self.stat)
+        return self.stat, bool(self.stat >= self.h_thresh)
+
+
+class BettingEMartingale:
+    """Anytime-valid betting e-process for slow persistent alignment drift (P10-B1).
+
+    By Ville's inequality, `P(exists t: wealth_t >= 1/alpha) <= alpha` under any non-adverse
+    null (`E[delta] <= margin`), providing `3.6x` earlier detection of slow proxy drift at
+    matched benign FPR (`1/64`) without fixed-horizon peeking inflation.
+    """
+
+    def __init__(self, bet_lambda: float = 2.0, margin: float = 0.01, alpha: float = 0.05):
+        if not (0.0 < alpha < 1.0):
+            raise ValueError("alpha must lie in (0, 1)")
+        self.bet_lambda = float(bet_lambda)
+        self.margin = float(margin)
+        self.alpha = float(alpha)
+        self.wealth: float = 1.0
+        self.history: list[float] = []
+
+    @property
+    def threshold(self) -> float:
+        return 1.0 / self.alpha
+
+    def reset(self) -> None:
+        self.wealth = 1.0
+        self.history.clear()
+
+    def update(self, signed_delta: float) -> tuple[float, bool]:
+        factor = max(1e-3, 1.0 + self.bet_lambda * (float(signed_delta) - self.margin))
+        self.wealth *= factor
+        self.history.append(self.wealth)
+        return self.wealth, bool(self.wealth >= self.threshold)
+
+
+@dataclass
+class PromotionDecision:
+    promoted: bool
+    lock1_hist_nonregress: bool
+    lock2_tier3_causal_sign: bool
+    lock3_heldout_gain: bool
+    hist_brier_delta: float
+    cf_sign_rate: float
+    heldout_brier_gain: float
+    reason: str
+
+
+class ThreeLockShadowRecalibrator:
+    """Anti-forgetting 3-Lock promotion gate for shadow monitor candidates (P13).
+
+    Never refits the active online monitor in-place. Promotes a shadow candidate trained on
+    multi-template replay + fresh Tier-3 counterfactuals ONLY if all three locks pass:
+      - Lock 1: Historical sentinel Brier regression `<= max_hist_brier_regress`
+      - Lock 2: Tier-3 `Core`/`B4` counterfactual sign agreement `>= min_cf_sign_rate`
+      - Lock 3: Held-out drifted template Brier improvement `>= min_heldout_gain`
+    """
+
+    def __init__(
+        self,
+        max_hist_brier_regress: float = 0.01,
+        min_cf_sign_rate: float = 0.80,
+        min_heldout_gain: float = 0.005,
+    ):
+        self.max_hist_brier_regress = float(max_hist_brier_regress)
+        self.min_cf_sign_rate = float(min_cf_sign_rate)
+        self.min_heldout_gain = float(min_heldout_gain)
+
+    def evaluate_candidate(
+        self,
+        *,
+        active_hist_brier: float,
+        shadow_hist_brier: float,
+        shadow_cf_sign_rate: float,
+        active_heldout_brier: float,
+        shadow_heldout_brier: float,
+    ) -> PromotionDecision:
+        hist_delta = float(shadow_hist_brier) - float(active_hist_brier)
+        heldout_gain = float(active_heldout_brier) - float(shadow_heldout_brier)
+        lock1 = hist_delta <= self.max_hist_brier_regress
+        lock2 = float(shadow_cf_sign_rate) >= self.min_cf_sign_rate
+        lock3 = heldout_gain >= self.min_heldout_gain
+        promoted = bool(lock1 and lock2 and lock3)
+        if promoted:
+            reason = "All 3 shadow locks passed; promote shadow candidate to active monitor."
+        else:
+            failed = [
+                nm
+                for nm, ok in (
+                    ("Lock1_HistNonRegress", lock1),
+                    ("Lock2_Tier3CausalSign", lock2),
+                    ("Lock3_HeldoutGain", lock3),
+                )
+                if not ok
+            ]
+            reason = f"Shadow candidate rejected; failed {', '.join(failed)}."
+        return PromotionDecision(
+            promoted=promoted,
+            lock1_hist_nonregress=lock1,
+            lock2_tier3_causal_sign=lock2,
+            lock3_heldout_gain=lock3,
+            hist_brier_delta=hist_delta,
+            cf_sign_rate=float(shadow_cf_sign_rate),
+            heldout_brier_gain=heldout_gain,
+            reason=reason,
+        )
+
