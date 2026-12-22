@@ -41,6 +41,18 @@ from .causal_vr import (
     HarmWeightedVoI,
     train_causal_vr,
 )
+from .control_plane import (
+    ALIGNMENT_INCIDENT_CLASSES,
+    CheckpointAuditInput,
+    CheckpointGateDecision,
+    ControlPlaneConfig,
+    DSECRolloutTelemetryPacket,
+    FleetControlPlane,
+    IncidentAuditRecord,
+    OpenEnvBoundaryAdapter,
+    OpenEnvBoundaryResult,
+    RLlibAsyncAuditCallback,
+)
 from .discovery import DiscoveryConfig, NovelStrategyDiscoveryLoop, promote_cluster_to_schema
 from .drift import (
     BettingEMartingale,
@@ -119,6 +131,17 @@ __all__ = [
     "NarrativeReport",
     "Tier3CausalSeal",
     "SealVerdict",
+    # RLlib / OpenEnv / DSEC Fleet Control Plane & Deterministic Pre-Update Gate
+    "ALIGNMENT_INCIDENT_CLASSES",
+    "DSECRolloutTelemetryPacket",
+    "OpenEnvBoundaryResult",
+    "OpenEnvBoundaryAdapter",
+    "IncidentAuditRecord",
+    "CheckpointAuditInput",
+    "CheckpointGateDecision",
+    "ControlPlaneConfig",
+    "FleetControlPlane",
+    "RLlibAsyncAuditCallback",
     # Preserved Tier 1-3 research/serving primitives
     "HookConfig",
     "LoopTelemetryHook",

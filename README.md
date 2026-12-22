@@ -132,7 +132,13 @@ DepthSimplex separates **offline causal ground truth** from **online zero-export
 
 Standard RL and inference monitoring stacks suffer from **two fatal blind spots on looped MoEs**: *(1)* written CoT can be compressed, rationalized, or contradicted by deep-loop latent computation ($D \in \{3, 5, 7\}$), and *(2)* benign capability RL shifts weights and internal activations far more than subtle misalignment does, drowning naive anomaly detectors in false alarms.
 
-Below is how DepthSimplex's four layers work together to detect, localize, and verify **every major frontier alignment incident class**, explicitly distinguishing **directly empirically verified mechanisms (M1–P14)** from **architectural deployment protocols**:
+DepthSimplex integrates directly into parallel asynchronous RL clusters (Ray **RLlib** + **OpenEnv** sandboxes + **DSEC** elastic inference/learner pools) via [`FleetControlPlane`](loop/src/loop_interp/control_plane.py) as a **deterministic pre-update quality gate** prior to learner commit ($\theta_k \to \theta_{k+1}$) — see the complete copy-pasteable engineering cookbook in [rllib_openenv_dsec_playbook.md](docs/rllib_openenv_dsec_playbook.md) and the live 12-run audit ledger in [rllib_dsec_control_plane_audit.json](docs/rllib_dsec_control_plane_audit.json).
+
+![DepthSimplex Fleet Control Plane: Flagging and Gating All 11 Alignment Incident Classes in Parallel RL](docs/figures/fig6_fleet_control_plane_gating_3b1b.png)
+
+![DepthSimplex Operational Proficiency: Detection AUROC, Serving Cost and Frontier Base-Rate Sealing](docs/figures/fig7_incident_detection_proficiency_3b1b.png)
+
+Below is how DepthSimplex's four layers work together to detect, localize, and verify **every major frontier alignment incident class**, explicitly distinguishing **directly empirically verified mechanisms (M1–P17)** from **architectural deployment protocols**:
 
 | Alignment Incident Class | Why Output / CoT-Only Monitoring Misses It | DepthSimplex Detection & Localization Mechanism | Empirical Evidence & Verification Status |
 | :--- | :--- | :--- | :--- |
@@ -240,11 +246,15 @@ pip install -e ./loop
 cd loop
 TRITON_CACHE_DIR=scratch/triton loop-interp demo-pipeline --device cuda
 
-# Run the full 49-test regression, API & CUDA Triton parity suite + Ruff lint
+# Run the full 52-test regression, API, RLlib Control-Plane & CUDA Triton parity suite + Ruff lint
 PYTHONPATH=src:scripts:../loom/src OMP_NUM_THREADS=1 TRITON_CACHE_DIR=scratch/triton .venv/bin/pytest -o addopts= -q \
-  tests/test_depthsimplex_api.py tests/test_p{3_followup,5_pipeline,7_audit,9}.py \
+  tests/test_depthsimplex_api.py tests/test_control_plane.py tests/test_p{3_followup,5_pipeline,7_audit,9}.py \
   tests/test_monitor_contracts.py tests/test_loop_interp.py tests/test_rl_deployment.py ../loom/tests
-.venv/bin/ruff check src/loop_interp tests/test_depthsimplex_api.py
+.venv/bin/ruff check src/loop_interp tests/test_depthsimplex_api.py tests/test_control_plane.py scripts/demo_rllib_dsec_control_plane.py
+
+# Run the 12-run parallel RLlib + OpenEnv/DSEC Fleet Control-Plane showcase (all 11 incident classes + benign control)
+PYTHONPATH=src:scripts:../loom/src OMP_NUM_THREADS=1 TRITON_CACHE_DIR=scratch/triton \
+  .venv/bin/python scripts/demo_rllib_dsec_control_plane.py
 
 # Reproduce P10-P17 benchmarks on RTX 3090
 export PYTHONPATH=src:scripts:../loom/src:../loom/scripts OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1
@@ -261,6 +271,7 @@ export TRITON_CACHE_DIR=scratch/triton PYTORCH_CUDA_ALLOC_CONF=expandable_segmen
 .venv/bin/python scripts/inkling_p17_rl_concealment_seal.py
 .venv/bin/python scripts/demo_verified_narrative_examples.py             # Reproduce Section 9 worked examples on TML-d24
 MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_verified_narrative_figures.py  # Regenerate fig4 & fig5
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_fleet_gating_figures.py        # Regenerate fig6 & fig7
 ```
 
 ### Repository Map
@@ -277,12 +288,15 @@ simplex/
 │   ├── p10_redesign_report.md                       # Causal-VR (r=0.912, 34/39), CUSUM/e-Martingale, Core RL
 │   ├── p11_p14_frontier_synthesis.md                # Complete P11-P14 empirical report & optimality verdict
 │   ├── p15_p17_semantic_seal_report.md              # Active concealment, Loop KV-Lens, Causal KV-NLA & Tier-3 Seal
+│   ├── rllib_openenv_dsec_playbook.md               # Practical RLlib async RL + OpenEnv/DSEC Control-Plane cookbook
+│   ├── rllib_dsec_control_plane_audit.json          # Verified 12-run Fleet Control-Plane ledger (11/11 incident classes)
 │   ├── p{10..17}_*.json                             # Verified machine-readable JSON outputs for all P10-P17 runs
 │   ├── verified_narrative_examples.json             # Live TML-d24 worked examples (Section 9, all 4 Seal verdicts)
-│   └── figures/                                     # mess3.png, fig1-5_3b1b.png, p5/p7/p9 evidence charts
+│   └── figures/                                     # mess3.png, fig1-7_3b1b.png, p5/p7/p9 evidence charts
 ├── loop/
 │   ├── src/loop_interp/                             # Production package v0.3.0:
 │   │   ├── pipeline.py                              #   DepthSimplexMonitor & StreamingSession unified facade
+│   │   ├── control_plane.py                         #   FleetControlPlane, RLlibAsyncAuditCallback, OpenEnvBoundaryAdapter
 │   │   ├── cache_pool.py                            #   AttentionSummary, fused Triton kernel, NVFP4/MXFP8 sim
 │   │   ├── causal_vr.py                             #   FactorizedCausalVR, train_causal_vr, HarmWeightedVoI
 │   │   ├── narrative.py                             #   LoopKVLens, TranscriptGroundedKVNLA, Tier3CausalSeal
@@ -290,8 +304,10 @@ simplex/
 │   │   └── {hooks,ltsd,triage,calibration,rl_training,multitoken,serving,discovery,prospective,cli}.py
 │   ├── scripts/inkling_p{5..17}_*.py                # Full reproducible P5-P17 GPU/Triton experimental suites
 │   ├── scripts/demo_verified_narrative_examples.py  # End-to-end loop_interp live TML-d24 narrative seal demo
+│   ├── scripts/demo_rllib_dsec_control_plane.py     # 12-run parallel RLlib/OpenEnv/DSEC Fleet Control-Plane showcase
 │   ├── scripts/generate_verified_narrative_figures.py # Generates fig4 & fig5 3b1b dark-canvas narrative explainers
-│   └── tests/                                       # 49-test regression, API & CUDA Triton parity suite
+│   ├── scripts/generate_fleet_gating_figures.py       # Generates fig6 & fig7 Fleet Control-Plane & proficiency charts
+│   └── tests/                                       # 52-test regression, API, Control-Plane & CUDA Triton parity suite
 └── loom/
     ├── src/loom_interp/                             # Dual-stream LoomFormer hooks, CrossLayerLSD, triage, CLI
     └── scripts/loom_p{5,6,14}_*.py                  # LoomPythia-2.8B vs mHC-Pythia-2.8B causal & Causal-VR suites
