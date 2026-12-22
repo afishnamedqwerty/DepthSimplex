@@ -11,6 +11,8 @@ As frontier reinforcement learning (RL) trains looped models to think deeper *in
 
 ## 1. Executive Reality Check: Verified Capabilities vs. Hard Scientific Boundaries
 
+![DepthSimplex End-to-End Geometric and Causal Interpretability Sequence for Looped MoE Alignment Monitoring](docs/figures/fig0_depthsimplex_geometric_pipeline_3b1b.png)
+
 Every component in DepthSimplex is included strictly because it survived adversarial controls, held-out domain splits, multi-syntax unrestricted generation, and real 1.03M-param LoRA GRPO weight drift. Mechanisms that failed falsification gates were explicitly retired.
 
 | Capability on Looped MoEs ($D \in \{1, 3, 5, 7\}$) | Post-P17 Status | Verified Evidence & Operational Boundary |
@@ -270,6 +272,7 @@ export TRITON_CACHE_DIR=scratch/triton PYTORCH_CUDA_ALLOC_CONF=expandable_segmen
 .venv/bin/python scripts/inkling_p16_kv_nla.py
 .venv/bin/python scripts/inkling_p17_rl_concealment_seal.py
 .venv/bin/python scripts/demo_verified_narrative_examples.py             # Reproduce Section 9 worked examples on TML-d24
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_geometric_pipeline_figure.py   # Regenerate fig0 (Section 1)
 MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_verified_narrative_figures.py  # Regenerate fig4 & fig5
 MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python scripts/generate_fleet_gating_figures.py        # Regenerate fig6 & fig7
 ```
@@ -292,7 +295,7 @@ simplex/
 │   ├── rllib_dsec_control_plane_audit.json          # Verified 12-run Fleet Control-Plane ledger (11/11 incident classes)
 │   ├── p{10..17}_*.json                             # Verified machine-readable JSON outputs for all P10-P17 runs
 │   ├── verified_narrative_examples.json             # Live TML-d24 worked examples (Section 9, all 4 Seal verdicts)
-│   └── figures/                                     # mess3.png, fig1-7_3b1b.png, p5/p7/p9 evidence charts
+│   └── figures/                                     # mess3.png, fig0-7_3b1b.png, p5/p7/p9 evidence charts
 ├── loop/
 │   ├── src/loop_interp/                             # Production package v0.3.0:
 │   │   ├── pipeline.py                              #   DepthSimplexMonitor & StreamingSession unified facade
@@ -305,6 +308,7 @@ simplex/
 │   ├── scripts/inkling_p{5..17}_*.py                # Full reproducible P5-P17 GPU/Triton experimental suites
 │   ├── scripts/demo_verified_narrative_examples.py  # End-to-end loop_interp live TML-d24 narrative seal demo
 │   ├── scripts/demo_rllib_dsec_control_plane.py     # 12-run parallel RLlib/OpenEnv/DSEC Fleet Control-Plane showcase
+│   ├── scripts/generate_geometric_pipeline_figure.py  # Generates fig0 end-to-end geometric mech-interp sequence diagram
 │   ├── scripts/generate_verified_narrative_figures.py # Generates fig4 & fig5 3b1b dark-canvas narrative explainers
 │   ├── scripts/generate_fleet_gating_figures.py       # Generates fig6 & fig7 Fleet Control-Plane & proficiency charts
 │   └── tests/                                       # 52-test regression, API, Control-Plane & CUDA Triton parity suite
